@@ -130,3 +130,66 @@ sections its job touches, in this order, critical constraints first and last.
 
 The genre's interview step is replaced by the rulings: Lee has already answered most of its eight
 questions in DECISIONS, and a worker that re-asks them is wasting his time.
+
+## 4. The rulings this touches, and the amendment I'd ask Lee for
+
+Read in full at origin/main 45c2109 (decisions-check: 29 entries, no shrink, ref fetched
+2026-11-11).
+
+**The one it contradicts.** *The landing intro is a beat-paced film that starts on the first
+scroll and hands over to the live map in place* (2026-10-08, Lee): "Each beat plays on its own
+and a scroll or swipe advances it; scrolling never drives the camera, because the 2026-06 live
+scroll-zoom showed a reader-driven camera outruns tile loads."
+
+The reason given is about tile loads. A pre-rendered frame has no tiles to load: every frame was
+captured after the map reported idle with all tiles painted, and the capture log proves it frame
+by frame. So the reason does not reach a scrubbed sequence, but the letter does ("scrolling
+never drives the camera"), and so this is an amendment, not a reading.
+
+Proposed amendment wording, for Lee's yes or no:
+
+> **Amended, Lee, {date}:** Scrolling may drive a camera only through frames rendered in advance,
+> each captured after the map reported every tile painted, with the capture log kept beside the
+> frames. A live camera is still never driven by scroll, for the reason above. Numbers on screen
+> are read from the same series file the frames were drawn from. The hand-over to the live map
+> happens on the last frame, in place, as before.
+
+**The ones it has to live inside, unchanged.**
+
+- *The landing page ends on the province-wide red reveal...* (2026-08-21, amended 2026-10-07):
+  "an in-story zoom comes back only by a deliberate decision to un-dock it, never by drift", and
+  "Any new ending is judged against rendered output, not memory". A valley descent is an in-story
+  camera move. It is not the docked dolly (new mechanism, new place, new data), but it is the
+  kind of thing the dock guards, so it is named here as a deliberate decision for Lee, and the
+  spike is rendered output for him to judge on his phone.
+- *The beta opens on the intro film, not the scroll story* (2026-10-23). Nothing here changes
+  what opens the beta. Where this lands is a separate question for Lee (section 5).
+- *A public number must be reproducible from the shipped data; when in doubt, understate*
+  (2026-09-02). The valley's hectares come from `scripts/valley_series.py` over the extracts it
+  names, floored to the nearest 100 on screen. Before anything ships, the series gets a pinned
+  test like `hero-figure.test.ts`.
+- *Logged hectares means dated 1950-2025 FTEN cutblocks under the 2,000 ha cap...* with its
+  2026-10-08 amendment ("Logged area becomes a merge of both records with no stand counted twice,
+  built and reconciled before any public number changes") and ruling B ("undated cutblocks leave
+  the story picture as well as the count"). The spike's valley figure is the union of inventory-
+  dated and FTEN-dated stands, which is that merge done for one valley, not the reconciled
+  province-wide merge. It is labelled as a spike figure and does not ship until the merge does.
+  Undated blocks are not drawn.
+- *At province scale, logging and fire are drawn as area-true dots...* (2026-10-09). Concept B
+  uses the dots. Concept A is valley scale, past zoom 8, where the same ruling hands over to the
+  real shapes, so it draws the real polygons, rasterised by the GPU at the frame's own scale.
+- *The map and the intro film share the Canopy palette* (2026-10-11). Tokens used verbatim.
+- *The GFW decode-shader endgame stays behind the pre-committed Phase-3 gate* (2026-07-03).
+  Untouched: no shader, no year-encoded raster on the client.
+- *The beta speed bar* and the film's "under 2 MB before interaction" (2026-10-23). The player's
+  loading ladder is built to that bar and measured, not assumed.
+- *The agent sandbox cannot render the map...* (2026-07-17, amended 2026-10-07: a worktree still
+  cannot render R2 tiles on localhost). The spike does not use R2 at all: elevation, water and
+  forest are served from a same-origin cache of open data, so it renders in the sandbox, and
+  Lee's phone check is still the judge.
+
+**Charter tripwire, named rather than tripped.** "Built-for-the-builder: is the current relay a
+rendering or pipeline experiment (shader endgame, dolly video) pulled forward ahead of its gate
+with no public-facing defect it fixes?" This is a rendering experiment, started by Lee's ask of
+2026-11-27, design and spike only, with no production code. The beta order in
+`beta-resequence.md` (G1: OPS, M1a, S0a) is not displaced by it unless Lee says so.
