@@ -205,6 +205,56 @@ linear on the scrubber, the camera is eased under it.** Every year gets the same
 so scrubbing backward un-cuts the valley at the rate it was cut. The reverse scrub becomes a
 sentence instead of a glitch.
 
+## 2.0 The fact spine comes first
+
+Lee, 2026-11-27 (relayed by MARVIN), on "The Last Boring Slide": "What grabs me about the last
+slide is the captivating way of telling a story through data that is both visually impressive
+and well researched." So the frames are the vehicle and the facts are the point: each beat lands
+one sourced number, and the picture on screen at that moment is the evidence for it.
+
+**Concept A, the Nahmint.** Every value below is in `spike/data/facts.json`, written by
+`scripts/fact_spine.py` from `series.json`, which `scripts/valley_series.py` builds from the same
+polygons the frames are drawn from. The two headline figures were measured a second way (10 m
+raster count, `scripts/crosscheck_raster.py`) and agree with the polygon union within 0.05%
+(`spike/data/crosscheck.json`). On screen everything is floored.
+
+| beat | fact on screen | value | derivation | source |
+|---|---|---|---|---|
+| 1 The place | the watershed's size | 19,200 ha | Freshwater Atlas named watershed 9065, area in BC Albers (FWA's own AREA_HA 19,212.24) | catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds |
+| 2 Regrowth | younger forest with no harvest date, appearing from 1948 | 3,100 ha (16%) | VRI stands under 80 years, no HARVEST_DATE, inside the watershed; origin = 2025 minus PROJ_AGE_1 (the composite is the 2024 vintage, so an origin may read a year late) | VRI 2024 composite, pipeline download (`scripts/pipeline/download.sh`) |
+| 3 The record starts | the first dated cut inside the watershed | 1987 | earliest year in either record inside the line | VRI HARVEST_DATE; FTEN DISTURBANCE_START_DATE |
+| 4 The cut | the busiest year | 1990, 340 ha | largest one-year rise in the logged union | as above |
+| 5 Two records | logged ground that appears in both records | 33% | union inside the line: inventory only 1,900 ha, FTEN only 400 ha, both 1,200 ha | VRI; WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW, catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0 |
+| 6 What is left | inventory old growth that already carries a dated cutblock; what remains | 200 ha; 4,500 ha (23%) | VRI 250+ with no harvest date, minus any dated cutblock | VRI; FTEN |
+| 7 The map | logged on the record since 1987 | 3,500 ha (18%) | union of both dated records, cap 2,000 ha on max(recorded, drawn), no stand twice | VRI; FTEN |
+
+Beat 5 is the research the genre never does: the province's two records of logging, read
+against each other in one valley, overlap on a third of the ground. It is also the honest reason
+the film's red is a floor, not a total. Beat 2 is the other half of that honesty: 3,100 ha of
+young forest grew back after something no record dates, and the film draws it pale, never red,
+and counts it nowhere.
+
+**Facts held back, and why.** The decade split (the 1990s took 1,410 ha) is in facts.json but not
+on screen, because one number per beat is the rule. The Nahmint's reputation for big trees is not
+used: no dataset in the contract measures single trees, and a figure from a news story is not
+reproducible from the shipped data.
+
+**For B and C (and the page they would share).**
+- 5.7 million ha logged across BC since 1950: the shipped hero figure, MEASURE's dissolved union,
+  `research/measure-2026-11/crosscheck.json` (5,731,775 ha, two methods within 0.001 ha).
+- About 10.1 million ha since 1900 on the interim splice (inventory to 1999, FTEN from 2000):
+  allowed only labelled and only in a spike (DECISIONS 2026-10-08), `src/data/intro/splice.json`
+  on `spike/intro-animation`. Must not appear beside the 5.7 million until the merge reconciles
+  them.
+- Fire burned 9.25 million ha in 2017-2025, 6.25 times the 1.48 million ha FTEN dates as logged in
+  the same years (`splice.json`, fire block). A strong B beat, but fire is drawn ash and Saul cut
+  it from the belief; it belongs on /map's timeline or a separate act.
+- 35,000 ha of large old-growth trees, 0.3% of the province's forest: the shipped ending's figure,
+  cited to Price, Holt and Daust (2020) in `src/data/chapters.ts`. An outside figure, shown only
+  as cited with its source link (beta bar (b), DECISIONS 2026-10-23).
+- Big Lonely Doug's height: not shown until the LiDAR measure (67.8 m) and the registry (66.0 m)
+  are reconciled (handoff, 2026-11-02).
+
 ### A. The Valley (spiked)
 
 One real watershed, seen obliquely from its mouth, while the clock runs. The camera descends and
