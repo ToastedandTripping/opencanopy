@@ -328,3 +328,62 @@ hands to A's engine, which lifts straight up while the Gordon River valley's clo
 A, spiked now. If Lee likes it on the phone, the strongest landing is B then A in one page: the
 province fills in, the camera finds one valley, the valley's own clock runs, the map takes over.
 C is the version to try once A's engine is proven, because it reuses it.
+
+## 3. The spike: real frames from real data, scrubbed on scroll
+
+Everything under `spike/`. Pipeline, in order, each step a script someone can rerun:
+
+1. `scripts/extract_bbox.py` pulls southwest Vancouver Island out of the May 2026 checkpoint
+   (VRI 130,905 polygons, FTEN 6,465 blocks).
+2. `scripts/valley_scan.py` scores windows; the Nahmint wins.
+3. `scripts/valley_series.py` builds the drawn polygons and the hectare series in one pass;
+   `scripts/crosscheck_raster.py` re-measures by 10 m raster (within 0.05%);
+   `scripts/fact_spine.py` writes `facts.json`.
+4. `scripts/make_frames.py` turns Saul's keyframes into 135 cameras and years;
+   `scripts/make_mask.py` builds the light: the watershed lit, its neighbours dimmed to 70%, and
+   nothing at all past the data ellipse, all fading out over frames 113 to 119 so the last frames
+   are /map's picture.
+5. `spike/serve.mjs` serves everything same-origin (open elevation and OSM water cached locally,
+   no R2), `spike/capture.mjs` drives headless MapLibre and writes a frame only after the map
+   reports idle with every tile loaded, `encode.sh` makes the WebP tiers, `stage.sh` and
+   `make_artifact.py` build the player.
+
+**Measured** (capture log and player verification, 2026-11-27):
+- 135 frames, 0 retries, 0 map errors, mean wait 2.5 s per frame on SwiftShader (no GPU reachable
+  headless on this machine; fine for pre-rendering, since frames are captured after paint).
+- Hi tier 6.36 MB (mean 49 KB per frame), lo tier 68 frames 1.85 MB.
+- **1.81 MB before the first scroll** on the hi tier at 390 x 844, DPR 2.625 (page 59 KB, fonts
+  74 KB, 34 frames 1.68 MB), under the film's 2 MB bar; reduced motion 0.53 MB in total.
+- End link: `https://opencanopy.ca/map#lat=49.1514&lng=-125.0933&z=9.0&layers=forest-age`.
+- No red before 1987 inside the watershed: 0 of 1,969 pre-1987 polygons touch it (shapely).
+
+**Problems found on the way, and what they taught.**
+- At the genre's opening framing the camera saw about 500 km up-island, past the data, and drew
+  that land as forest with no logging and no old growth. A frame can lie by omission. Fix: nothing
+  is drawn past the data, and the watershed the figures count is lit so the reader knows what the
+  numbers are about.
+- MapLibre 5.21 switches terrain fog off below pitch 60 and only saturates it at the far plane.
+  The spike patches its own vendored copy (two lines) so the far field dissolves into the page.
+  A production build needs a supported way to do this, or a different far-field treatment.
+- The seam into /map lines up by eye at the same camera, but /map still draws the old palette,
+  so in production the hand-over is a recolour until the Canopy tile rebuild ships.
+
+**Not verified:** a real phone (Lee's Pixel is the judge), iOS Safari, scroll feel and lerp on a
+device, a backward scrub on a device, a hardware GPU render, Literata's tabular figures on
+Android, and a pixel diff of frame 134 against live /map.
+
+## 5. What goes to Lee
+
+1. **Does the Nahmint spike move you, on your phone?** Open the artifact link, scroll down
+   slowly, then back up. What to look for: does the valley read as a place, do the red cuts read
+   as ground rather than paint, does each sentence land with the picture, and does the backward
+   scroll read as the valley un-cutting.
+2. **The amendment** (section 4): allow a scroll to drive a camera only through frames rendered in
+   advance and captured after every tile painted. Reversible; until he says yes, nothing like this
+   ships, and the beta order is untouched.
+3. **Where it would live**, only if 1 and 2 are yes: (a) inside the intro film as its last act
+   before the hand-over, (b) as the opening of the scroll story below the film, or (c) as a
+   standalone valley page, one per watershed, linked from /map. Recommendation: (c) first,
+   because it needs no change to the beta's opening, it proves the engine on a page nobody
+   depends on, and a valley page is the seed of the charter's watershed report card (goal 2),
+   which is due during the beta anyway.
