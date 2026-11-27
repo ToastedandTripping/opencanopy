@@ -41,5 +41,7 @@ F = {
  'ogUnderCutblockHa': dict(value=fl(s['ogHaInventory'] - s['ogHaToday'], 10),
    derivation='ground the inventory still lists as 250+ years old that carries a dated cutblock'),
 }
+for k in ('watershedHa', 'ogHaToday', 'loggedHa2025', 'youngUndatedHa'):
+    F[k]['hectares'] = f"{F[k]['value']:,} hectares"
 json.dump(F, open(f'{D}/facts.json', 'w'), indent=1)
 print(json.dumps(F, indent=1))

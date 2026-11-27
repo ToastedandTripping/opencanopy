@@ -1,8 +1,9 @@
 [
-  {"from": 0.00, "to": 0.13, "text": "The Nahmint River drains into Alberni Inlet, on Vancouver Island. Green marks forest the provincial inventory puts at 250 years or older."},
-  {"from": 0.13, "to": 0.32, "text": "The paler patches are younger forest, each appearing in the year it started to grow."},
-  {"from": 0.30, "to": 0.50, "text": "No record dates any cutting in this valley before {recordStart}, so whatever cleared that ground is left undrawn."},
-  {"from": 0.50, "to": 0.72, "text": "From {recordStart}, each red shape is a cut the records date, drawn in the year it was made."},
-  {"from": 0.72, "to": 0.87, "text": "The green that is left is the forest the inventory still puts at 250 years or older."},
-  {"from": 0.87, "to": 1.00, "text": "This is the view the live map opens on, at the same place. The thin line is the watershed the figures count."}
+  {"from": 0.00, "to": 0.13, "fact": "watershedHa", "text": "The Nahmint River drains {f:watershedHa.hectares} of Vancouver Island into Alberni Inlet. Green marks forest the provincial inventory puts at 250 years or older."},
+  {"from": 0.13, "to": 0.32, "fact": "youngUndatedHa", "text": "From {f:youngUndatedHa.firstOrigin}, paler patches of younger forest start to appear, and today they cover {f:youngUndatedHa.hectares}."},
+  {"from": 0.30, "to": 0.50, "fact": "recordStart", "text": "No record dates any cutting in this valley before {f:recordStart.value}, so whatever cleared that ground is left undrawn."},
+  {"from": 0.50, "to": 0.62, "fact": "peakYear", "text": "Each red shape is a dated cut, drawn in its year. {f:peakYear.value} was the busiest, with {f:peakYear.ha} hectares logged."},
+  {"from": 0.61, "to": 0.73, "fact": "recordsAgree", "text": "The province keeps two records of logging, and in this valley only {f:recordsAgree.pctBoth}% of the logged ground appears in both."},
+  {"from": 0.72, "to": 0.87, "fact": "ogUnderCutblockHa", "text": "About {f:ogUnderCutblockHa.value} hectares the inventory still lists as old growth already carry a dated cutblock. What remains is {f:ogHaToday.hectares}, {f:ogHaToday.pct}% of the watershed."},
+  {"from": 0.87, "to": 1.00, "fact": "loggedHa2025", "text": "Since {f:recordStart.value}, the records show {f:loggedHa2025.hectares} logged, {f:loggedHa2025.pct}% of the watershed. This is the view the live map opens on."}
 ]
