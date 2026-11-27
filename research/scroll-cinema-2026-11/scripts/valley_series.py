@@ -37,6 +37,8 @@ ap.add_argument('--name', required=True)
 ap.add_argument('--render', nargs=4, type=float, required=True)
 ap.add_argument('--count', nargs=4, type=float)
 ap.add_argument('--boundary')
+ap.add_argument('--clock-start', type=int, default=None,
+                help='first year on the clock; defaults to the first dated year inside the count area')
 a = ap.parse_args()
 R = box(*a.render)
 if a.boundary:
@@ -86,8 +88,10 @@ for line in open(a.ften):
     if g.is_empty: continue
     logged.append((g, {'y': y, 'src': 'ften'})); n['ften_dated'] += 1
 
-years_all = sorted({p['y'] for _, p in logged})
-y0, y1 = years_all[0], 2025
+# the dated record's start is measured inside the count area, not the render area
+dated_in = sorted({p['y'] for g, p in logged if transform(alb, g).intersects(C_alb)})
+record_start = dated_in[0]
+y0, y1 = (a.clock_start or record_start), 2025
 # cumulative union inside the count boundary, year by year
 by_year = {}
 for g, p in logged:
@@ -98,6 +102,19 @@ for Y in range(y0, y1 + 1):
         add = unary_union(by_year[Y]).intersection(C_alb)
         U = add if U is None else unary_union([U, add])
     series.append(0.0 if U is None else U.area / 1e4)
+# young stands (no harvest date) by origin year, inside the count area: drawn grey, never counted as logged
+young_by_y0 = {}
+for g, p in stands:
+    if p['c'] == 'young':
+        young_by_y0.setdefault(p['y0'], []).append(transform(alb, g))
+pre = [g for y, gs in young_by_y0.items() if y < y0 for g in gs]
+Yg = unary_union(pre).intersection(C_alb) if pre else None; young_series = []
+for Y in range(y0, y1 + 1):
+    if Y in young_by_y0:
+        add = unary_union(young_by_y0[Y]).intersection(C_alb)
+        Yg = add if Yg is None else unary_union([Yg, add])
+    young_series.append(0.0 if Yg is None else Yg.area / 1e4)
+young_before = [y for y in young_by_y0 if y < y0]
 og_alb = unary_union([transform(alb, g) for g, p in stands if p['c'] == 'og']).intersection(C_alb)
 og_standing = og_alb.difference(U) if U is not None else og_alb
 # how much each record adds that the other does not, for the honesty notes
@@ -127,7 +144,10 @@ s = {
                'count': 'boundary file ' + a.boundary if a.boundary else 'bbox ' + json.dumps(a.count or a.render)},
     'years': list(range(y0, y1 + 1)),
     'loggedHa': [round(v, 1) for v in series],
-    'recordStart': y0,
+    'recordStart': record_start,
+    'clockStart': y0,
+    'youngHaByOrigin': [round(v, 1) for v in young_series],
+    'youngOriginBeforeClock': len(young_before),
     'ogHaToday': round(og_standing.area / 1e4, 1),
     'ogHaInventory': round(og_alb.area / 1e4, 1),
     'datedLoggedByRecord': {'inventory_only_ha': round(vri_u.difference(ften_u).area / 1e4, 1),
@@ -141,5 +161,5 @@ s = {
     'source': {'vri': a.vri, 'ften': a.ften, 'commit': sha},
 }
 json.dump(s, open(out / 'series.json', 'w'), indent=1)
-print(json.dumps({k: s[k] for k in ('valley', 'recordStart', 'ogHaToday', 'ogHaInventory', 'datedLoggedByRecord', 'counts')}, indent=1))
+print(json.dumps({k: s[k] for k in ('valley', 'recordStart', 'clockStart', 'youngOriginBeforeClock', 'ogHaToday', 'ogHaInventory', 'datedLoggedByRecord', 'counts')}, indent=1))
 print('logged at', {Y: round(series[Y - y0]) for Y in (1950, 1970, 1990, 2000, 2010, 2025) if Y >= y0})

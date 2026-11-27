@@ -1,2 +1,10 @@
 .cache/
 out/frames/
+# staged copies (stage.sh)
+player/hi/
+player/lo/
+player/series.json
+player/frames.json
+# real-data polygons are rebuilt by scripts/valley_series.py (55 MB, not committed)
+data/stands.geojson
+data/logged.geojson

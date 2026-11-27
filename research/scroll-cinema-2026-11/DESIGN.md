@@ -193,3 +193,88 @@ rendering or pipeline experiment (shader endgame, dolly video) pulled forward ah
 with no public-facing defect it fixes?" This is a rendering experiment, started by Lee's ask of
 2026-11-27, design and spike only, with no production code. The beta order in
 `beta-resequence.md` (G1: OPS, M1a, S0a) is not displaced by it unless Lee says so.
+
+## 2. Three concepts for "trees through time"
+
+Full composition, beat tables, camera keyframes and copy: `composition.md` (Saul). What follows
+is the decision view: what each one is, what is baked versus live, how the numbers stay honest,
+what a phone pays, and how it hands over to /map.
+
+One rule from Saul carries all three and is the thing the genre has no version of: **time is
+linear on the scrubber, the camera is eased under it.** Every year gets the same scroll distance,
+so scrubbing backward un-cuts the valley at the rate it was cut. The reverse scrub becomes a
+sentence instead of a glitch.
+
+### A. The Valley (spiked)
+
+One real watershed, seen obliquely from its mouth, while the clock runs. The camera descends and
+swings a quarter turn as the years pass, and settles straight down on exactly the camera /map
+uses, so the last frame already is the map.
+
+- **Place.** The Nahmint River watershed, above Alberni Inlet on Vancouver Island, 19,212 ha (BC
+  Freshwater Atlas named watershed 9065). Chosen by score from every 0.30 x 0.18 degree window on
+  southwest Vancouver Island (`scripts/valley_scan.py`): the most balanced mix of dated logging
+  and standing 250+ year forest, across the most decades.
+- **Beats (re-timed to the Nahmint's record).** 1 The place, no clock (frames 0-17). 2 Regrowth
+  before the record, 1945-1986: younger forest appears grey in the year it started growing, with
+  the honesty line that the record dates no cutting here before 1987 (frames 18-67). 3 The cut,
+  1987-2010, the peak, red arrives in its year while the camera swings (68-96). 4 What is left,
+  2010-2025, the old-growth figure appears, "today" in its label (97-116). 5 The map, held,
+  hand-over (117-134).
+- **Baked into frames:** terrain, water, the forest classes as /map's classify() draws them, each
+  dated cut in its year. **Live in HTML:** the year, the two figures, five sentences, the link.
+- **Numbers.** Read from `spike/data/series.json`, made by `scripts/valley_series.py` from the
+  same polygons the frames are drawn from. Logged = union of inventory-dated and FTEN-dated stands
+  inside the watershed (cap 2,000 ha on max(recorded, drawn); undated not drawn); old growth =
+  inventory 250+ minus any dated logging. Floored to 100 on screen.
+- **Phone.** 135 frames at 720 x 1280 WebP; low tier 68 frames at 540 x 960; reduced motion gets
+  five stills and final values; under 2 MB before first scroll by a loading ladder (frame 0, then
+  every 8th, then the rest as the reader nears the act). Measured weights are in section 3.
+- **Hand-over.** Last three frames identical at zoom 9.0, centre (-125.0933, 49.1514), pitch and
+  bearing 0, which is what `buildMapHash` writes. The link opens /map there on forest age. Saul's
+  fuller version (the live map built underneath from frame 120, swapped in only once idle) is
+  for the production build, not the spike.
+
+### B. The Province Fills In
+
+Top-down BC, pitch 0 throughout (a tilted dot is no longer area-true to the eye). The area-true
+dots from the intro spike (`public/raster/intro-dots/*.png` on `spike/intro-animation`, about
+50 KB for the whole 1900-2025 record) accumulate at a constant rate while one slow push carries
+the camera from the province to the south coast at zoom 8, where the 2026-10-09 ruling already
+hands over to /map's vector cutblocks.
+
+- **Baked versus live.** Honest finding: B barely needs pre-rendering. The dots decode on the CPU
+  in milliseconds and the camera only zooms, so the frames can be drawn live on a canvas from
+  50 KB plus a land base. Pre-rendering only helps the last stretch (zoom 6-8 with hillshade). It
+  is the cheapest of the three by an order of magnitude.
+- **Numbers.** The interim splice (inventory to 1999, FTEN from 2000) the 2026-10-08 amendment
+  allows for the intro spike, labelled, until the province-wide merge exists. The dots sum to it
+  within 1.25% since 2001 (the intro spike's measurement).
+- **Phone.** Under 300 KB total; no low tier needed; reduced motion shows 1950, 1990, 2025.
+- **Where it sits.** It answers "the province, and how much", not "this place, and when". Saul's
+  reading, which I share: the wider shot of the same story, either as the act above A (province,
+  then valley) or the fallback if A's oblique frames do not hold up on the phone.
+
+### C. One Tree's Clock
+
+A LiDAR point-cloud orbit of Big Lonely Doug (real LidarBC returns, already rendered on
+`spike/one-tree-one-clock`), scrubbed, rising to straight down over the block he was left
+standing in, which is red in its tenure year. A seven-frame dissolve at the same place and scale
+hands to A's engine, which lifts straight up while the Gordon River valley's clock runs.
+
+- **Baked:** the orbit (point renderer) and the valley (MapLibre). **Live:** as A, plus his LiDAR
+  height in the prologue.
+- **Numbers.** As A for the valley. The tree's height comes from the LiDAR measure file; the
+  open discrepancy from the November spike (67.8 m measured against 66.0 m in the registry) has to
+  be settled before any height is shown. No age is shown: no dataset in the contract ages one stem.
+- **Phone.** The heaviest: the orbit is dense detail on black (the November clip was 7.4 MB as
+  video). Needs the orbit cut to about 45 frames to stay near A's weight.
+- **Why not first.** It has the only jump in time (the orbit is "today", the clock then starts at
+  the record's first year), and it depends on two renderers meeting without a visible seam. It is
+  the most affecting of the three if it works, and the riskiest.
+
+### Recommendation
+
+A, spiked now. If Lee likes it on the phone, the strongest landing is B then A in one page: the
+province fills in, the camera finds one valley, the valley's own clock runs, the map takes over.
+C is the version to try once A's engine is proven, because it reuses it.

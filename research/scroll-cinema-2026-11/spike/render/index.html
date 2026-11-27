@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame Renderer</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0d0b; overflow: hidden; }
+  #map { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+// Frame renderer. No UI, no attribution in the canvas (attribution lives in the player as text).
+// Query: ?set=sample uses data/sample-*.json; default uses the real data/*.geojson.
+(function () {
+  const q = new URLSearchParams(location.search);
+  const prefix = q.get('set') === 'sample' ? 'sample-' : '';
+  const origin = location.origin;
+
+  // Colour decisions (documented in WORKLOG.md):
+  // background #0b0d0b everywhere (page background too, no seam), then a full-coverage "land"
+  // background layer #586156 at 0.60 (the mature token), then hillshade so relief reads on land,
+  // then OFM water polygons #0b0d0b ABOVE the hillshade so ocean and lakes stay flat dark (the
+  // terrarium DEM carries bathymetry, which would otherwise shade the sea floor), then young,
+  // old growth, logged. Logged sits above old growth.
+  const style = {
+    version: 8,
+    sources: {
+      dem: { type: 'raster-dem', tiles: [origin + '/dem/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 13, encoding: 'terrarium' },
+      // Same tiles as `dem`, separate source: MapLibre warns that sharing one source between
+      // hillshade and terrain lowers rendering quality. The proxy cache serves both.
+      demhs: { type: 'raster-dem', tiles: [origin + '/dem/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 13, encoding: 'terrarium' },
+      ofm: { type: 'vector', url: origin + '/ofm/planet' },
+      stands: { type: 'geojson', data: origin + '/data/' + prefix + 'stands.geojson' },
+      logged: { type: 'geojson', data: origin + '/data/' + prefix + 'logged.geojson' },
+    },
+    state: { year: { default: 0 } },
+    terrain: { source: 'dem', exaggeration: 1.4 },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0b0d0b' } },
+      { id: 'land', type: 'background', paint: { 'background-color': '#586156', 'background-opacity': 0.60 } },
+      { id: 'hillshade', type: 'hillshade', source: 'demhs', paint: {
+          'hillshade-shadow-color': '#000000',
+          'hillshade-highlight-color': 'rgba(154,163,150,0.35)', // #9aa396, subtle
+          'hillshade-accent-color': 'rgba(0,0,0,0)',            // accent none
+          'hillshade-exaggeration': 0.35,                        // low intensity
+          'hillshade-illumination-anchor': 'map',
+      } },
+      { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': '#0b0d0b', 'fill-opacity': 1, 'fill-antialias': true } },
+      { id: 'young', type: 'fill', source: 'stands',
+        filter: ['all', ['==', ['get', 'c'], 'young'], ['!=', ['get', 'y0'], null], ['>=', ['global-state', 'year'], ['get', 'y0']]],
+        paint: { 'fill-color': '#97a195', 'fill-opacity': 0.60, 'fill-antialias': false } },
+      { id: 'oldgrowth', type: 'fill', source: 'stands',
+        filter: ['==', ['get', 'c'], 'og'],
+        paint: { 'fill-color': '#80e691', 'fill-opacity': 0.85, 'fill-antialias': false } },
+      { id: 'logged', type: 'fill', source: 'logged',
+        filter: ['<=', ['get', 'y'], ['global-state', 'year']],
+        paint: { 'fill-color': '#ff3a26', 'fill-opacity': 0.85, 'fill-antialias': false } },
+    ],
+  };
+
+  const map = new maplibregl.Map({
+    container: 'map',
+    style,
+    attributionControl: false,
+    interactive: false,
+    fadeDuration: 0,              // no symbol/raster fade between frames: a frame is a still
+    canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
+    maxPitch: 85,
+    center: [-124.55, 48.65], zoom: 10, pitch: 0, bearing: 0,
+  });
+  window.__map = map;
+
+  let idleSeq = 0;
+  map.on('idle', () => { idleSeq++; });
+  const errors = [];
+  map.on('error', (e) => { errors.push(String(e && e.error && e.error.message || e)); console.error('[map error]', e && e.error); });
+  window.__errors = errors;
+
+  // Every source cache, including the terrain's own DEM cache, must hold only loaded tiles.
+  function allLoaded() {
+    if (!map.loaded() || !map.areTilesLoaded() || map.isMoving()) return false;
+    const t = map.terrain;
+    if (t && t.sourceCache) {
+      const sc = t.sourceCache.sourceCache || t.sourceCache;
+      if (typeof sc.loaded === 'function' && !sc.loaded()) return false;
+      const tiles = sc._tiles || {};
+      for (const id in tiles) { const s = tiles[id].state; if (s !== 'loaded' && s !== 'errored') return false; }
+    }
+    return true;
+  }
+
+  window.mapReady = new Promise((res) => map.once('load', () => res(true)));
+
+  window.setFrame = function (f) {
+    map.setGlobalStateProperty('year', f.year);
+    map.jumpTo({ center: f.center, zoom: f.zoom, pitch: f.pitch, bearing: f.bearing });
+    window.__frameIdleBase = idleSeq;
+    map.triggerRepaint();
+  };
+
+  // Resolves after an 'idle' event that follows setFrame, with every tile (terrain included) loaded.
+  window.frameReady = function () {
+    const base = window.__frameIdleBase ?? idleSeq;
+    return new Promise((res) => {
+      const check = () => {
+        if (idleSeq > base && allLoaded()) return res(true);
+        if (idleSeq > base && !allLoaded()) { map.triggerRepaint(); }
+        setTimeout(check, 50);
+      };
+      check();
+    });
+  };
+
+  window.rendererInfo = function () {
+    const gl = map.painter && map.painter.context && map.painter.context.gl;
+    const out = {};
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      out.vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      out.renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      out.version = gl.getParameter(gl.VERSION);
+    }
+    out.maplibre = maplibregl.getVersion ? maplibregl.getVersion() : maplibregl.version;
+    return out;
+  };
+})();
+</script>
+</body>
+</html>

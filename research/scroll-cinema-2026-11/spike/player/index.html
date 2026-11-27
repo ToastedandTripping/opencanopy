@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valley Forest Record</title>
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="kicker" id="valley-name">&nbsp;</p>
+    <h1 class="placeholder-copy">PLACEHOLDER headline. The orchestrator writes the real intro.</h1>
+    <p class="lede placeholder-copy">PLACEHOLDER lede. Scroll to move through the record, one year at a time.</p>
+  </header>
+
+  <section class="act" id="act" aria-label="The valley, year by year">
+    <div class="stage" id="stage">
+      <img class="poster" id="poster" src="hi/f0000.webp" alt="" width="720" height="1280" decoding="async" fetchpriority="high">
+      <canvas id="screen" aria-hidden="true"></canvas>
+      <div class="overlay" aria-live="off">
+        <div class="readout">
+          <div class="year" id="year">&nbsp;</div>
+          <div class="ha" id="ha">&nbsp;</div>
+        </div>
+        <div class="beats" id="beats"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stills" id="stills" hidden aria-label="The valley at five points in the record"></section>
+
+  <section class="end">
+    <p class="final" id="final"></p>
+    <a class="cta" id="cta" href="https://opencanopy.ca/map">Open this valley on the live map</a>
+    <p class="attribution">Elevation: Mapzen Terrain Tiles on AWS Open Data; water: OpenStreetMap via OpenFreeMap; forest: BC Vegetation Resources Inventory; cutblocks: BC FTEN</p>
+  </section>
+</main>
+<pre class="debug" id="debug" hidden></pre>
+<script src="player.js"></script>
+</body>
+</html>
