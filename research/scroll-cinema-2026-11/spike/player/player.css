@@ -1,16 +1,19 @@
 :root {
-  --bg: #0b0d0b;
-  --ink: #e8ebe6;
-  --ink-dim: #a3aaa0;
+  --bg: #0a0a0c;
+  --surface-1: #111114;
+  --ink: #ededed;
+  --ink-dim: #94a3b8;
   --red: #ff3a26;
   --og: #80e691;
-  --gutter: 16px;
+  --gutter: 24px;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -18,12 +21,12 @@ main { width: 100%; }
 
 .intro { padding: 18svh var(--gutter) 10svh; max-width: 40rem; margin: 0 auto; }
 .kicker { margin: 0 0 0.75rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
-.intro h1 { margin: 0 0 1rem; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
+.intro h1 { margin: 0 0 1rem; font-family: var(--serif); font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
 .lede { margin: 0; font-size: 1.05rem; line-height: 1.5; color: var(--ink-dim); }
 .placeholder-copy { outline: 1px dashed rgba(255, 58, 38, 0.35); outline-offset: 4px; }
 
-/* pinned act: height is set by JS to max(100svh * n / 30, 300svh) */
-.act { position: relative; height: 300svh; }
+/* pinned act: height is set by JS to max(100svh * n / 30, 300svh): 450svh for 135 frames */
+.act { position: relative; height: 450svh; }
 .stage { position: sticky; top: 0; height: 100svh; width: 100%; overflow: hidden; background: var(--bg); }
 .stage canvas, .stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stage .poster { object-fit: cover; }
@@ -31,39 +34,82 @@ main { width: 100%; }
 .stage.live canvas { opacity: 1; }
 .stage.live .poster { visibility: hidden; }
 
-.overlay { position: absolute; inset: 0; pointer-events: none; }
-.readout {
-  position: absolute; left: var(--gutter); right: var(--gutter); top: max(env(safe-area-inset-top), 4svh);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
-}
-.year { font-size: clamp(3.4rem, 19vw, 6.5rem); font-weight: 650; line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.ha { margin-top: 0.5rem; font-size: 1.02rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
-.ha b { color: var(--red); font-weight: 650; }
+/* Saul 1.3: two gradients, CSS on the stage, never baked into frames */
+.grad { position: absolute; left: 0; right: 0; pointer-events: none; }
+.grad-bottom { bottom: 0; height: 240px; background: linear-gradient(180deg, rgba(10, 10, 12, 0) 0%, rgba(10, 10, 12, 0.62) 100%); }
+.grad-top { top: 0; height: 220px; background: linear-gradient(180deg, rgba(10, 10, 12, 0.70) 0%, rgba(10, 10, 12, 0) 100%); opacity: 0; }
 
-.beats { position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(calc(env(safe-area-inset-bottom) + 6svh), 6svh); }
-.beat {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  max-width: 30rem; padding: 0.9rem 1rem; border-radius: 12px;
-  background: rgba(11, 13, 11, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  font-size: 1.05rem; line-height: 1.45; opacity: 0; will-change: opacity;
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+
+/* instrument block: top-left, left 24, top 72, width up to 220 */
+.instrument {
+  position: absolute; left: var(--gutter); top: max(env(safe-area-inset-top), 0px);
+  margin-top: 72px; width: 280px; /* Saul says up to 220; the green label needs 250 at 12px with 0.08em tracking, so 280 keeps it on one line (right edge at 304, inside the 350 safe zone) */
 }
+.year {
+  font-family: var(--serif); font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums; color: var(--ink); opacity: 0;
+}
+.figure { margin-top: 10px; opacity: 0; }
+.figure + .figure { margin-top: 14px; }
+.figure .num {
+  font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.figure-red .num { color: var(--red); }
+.figure-green .num { color: var(--og); }
+.figure .label {
+  margin-top: 2px; font-family: var(--sans); font-size: 12px; line-height: 1.3; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-dim); white-space: nowrap;
+}
+
+/* copy block: bottom-left, left 24, bottom 104; 330 wide because each beat carries a fact (Saul asked 300 and two lines) */
+.copy { position: absolute; left: var(--gutter); bottom: 104px; width: 330px; max-width: calc(100% - 2 * var(--gutter)); height: 3.2em; }
+.beat {
+  position: absolute; left: 0; bottom: 0; width: 100%;
+  font-family: var(--sans); font-weight: 400; font-size: 17px; line-height: 1.45;
+  color: rgba(237, 237, 237, 0.92); text-align: left; hyphens: none; -webkit-hyphens: none;
+  opacity: 0; transform: translateY(6px); will-change: opacity, transform;
+}
+
+/* link, beat 5 only: under the copy, same left, bottom 72 */
+.maplink {
+  position: absolute; left: var(--gutter); bottom: 72px; pointer-events: none; opacity: 0;
+  font-family: var(--sans); font-weight: 500; font-size: 17px; color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(237, 237, 237, 0.5); text-underline-offset: 3px;
+}
+.maplink.on { pointer-events: auto; }
 
 /* reduced motion: stacked stills */
-.stills { padding: 0 var(--gutter); max-width: 40rem; margin: 0 auto; }
-.still { margin: 0 0 3rem; }
-.still img { width: 100%; height: auto; display: block; border-radius: 10px; background: #111411; }
-.still figcaption { margin-top: 0.75rem; font-size: 1rem; line-height: 1.4; color: var(--ink-dim); }
-.still figcaption strong { color: var(--ink); font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-right: 0.5rem; }
+.stills { padding: 0; }
+.still { position: relative; margin: 0; height: 100svh; overflow: hidden; background: var(--bg); }
+.still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.still .grad-bottom { position: absolute; }
+.still .instrument { margin-top: 72px; }
+.still .year, .still .figure { opacity: 1; }
+.still .year.off, .still .figure.off { display: none; }
+.still .copy { bottom: 104px; height: auto; }
+.still .copy p { margin: 0; font-size: 17px; line-height: 1.45; color: rgba(237, 237, 237, 0.92); }
+.still .maplink { opacity: 1; pointer-events: auto; }
 
 .end { padding: 14svh var(--gutter) 10svh; max-width: 40rem; margin: 0 auto; }
 .final { font-size: 1.15rem; line-height: 1.5; margin: 0 0 2rem; }
 .final:empty { display: none; }
 .cta {
-  display: inline-block; padding: 0.95rem 1.3rem; border-radius: 999px;
-  background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; font-size: 1rem;
+  display: inline-block; font-family: var(--sans); font-weight: 500; font-size: 17px; color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(237, 237, 237, 0.5); text-underline-offset: 3px;
 }
-.cta:focus-visible { outline: 2px solid var(--og); outline-offset: 3px; }
-.attribution { margin-top: 3rem; font-size: 0.75rem; line-height: 1.5; color: #7d857a; }
+.cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* sources and method, same quiet type as the footnote */
+.sources { margin-top: 3rem; font-size: 0.75rem; line-height: 1.5; color: #7d857a; }
+.sources h2 { margin: 0 0 0.75rem; font-family: var(--sans); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #7d857a; }
+.sources dl { margin: 0; }
+.sources dt { margin: 0.9rem 0 0.15rem; color: #a3aaa0; }
+.sources dt:first-child { margin-top: 0; }
+.sources dd { margin: 0; }
+.sources a { color: #a3aaa0; }
+.footnote { margin-top: 2rem; font-size: 0.75rem; line-height: 1.5; color: #7d857a; }
 
 .debug {
   position: fixed; right: 8px; bottom: 8px; z-index: 10; margin: 0; padding: 8px 10px;

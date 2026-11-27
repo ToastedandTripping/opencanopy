@@ -3,235 +3,834 @@
  "steps": [
   {
    "k": 0,
-   "scrollY": 421,
+   "scrollY": 441,
    "tier": "hi",
-   "n": 24,
+   "n": 135,
    "shown": 0,
    "drawn": 0,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
    "fps": 60,
    "nearAct": true,
-   "year": "1990",
-   "ha": "0 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1945",
+   "yearOpacity": "0",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "0",
-    "0"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 1,
-   "scrollY": 609,
+   "scrollY": 710,
    "tier": "hi",
-   "n": 24,
-   "shown": 2,
-   "drawn": 2,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
+   "n": 135,
+   "shown": 12,
+   "drawn": 12,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
    "fps": 60,
    "nearAct": true,
-   "year": "1993",
-   "ha": "100 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1945",
+   "yearOpacity": "0",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "1",
-    "0"
+    {
+     "o": "1",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 2,
-   "scrollY": 796,
+   "scrollY": 978,
    "tier": "hi",
-   "n": 24,
-   "shown": 5,
-   "drawn": 5,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 58,
+   "n": 135,
+   "shown": 24,
+   "drawn": 24,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 60,
    "nearAct": true,
-   "year": "1998",
-   "ha": "200 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1949",
+   "yearOpacity": "1",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "1",
-    "0"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 3,
-   "scrollY": 984,
+   "scrollY": 1247,
    "tier": "hi",
-   "n": 24,
-   "shown": 7,
-   "drawn": 7,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 58,
+   "n": 135,
+   "shown": 36,
+   "drawn": 36,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 60,
    "nearAct": true,
-   "year": "2001",
-   "ha": "1,200 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1959",
+   "yearOpacity": "1",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "1",
-    "0"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 4,
-   "scrollY": 1172,
+   "scrollY": 1515,
    "tier": "hi",
-   "n": 24,
-   "shown": 10,
-   "drawn": 10,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 59,
+   "n": 135,
+   "shown": 48,
+   "drawn": 48,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 60,
    "nearAct": true,
-   "year": "2005",
-   "ha": "2,300 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1969",
+   "yearOpacity": "1",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "0",
-    "0"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 5,
-   "scrollY": 1359,
+   "scrollY": 1784,
    "tier": "hi",
-   "n": 24,
-   "shown": 12,
-   "drawn": 12,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 58,
+   "n": 135,
+   "shown": 60,
+   "drawn": 60,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 60,
    "nearAct": true,
-   "year": "2008",
-   "ha": "3,300 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1979",
+   "yearOpacity": "1",
+   "red": "0",
+   "redOpacity": "0",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "0",
-    "0.14"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 6,
-   "scrollY": 1547,
+   "scrollY": 2052,
    "tier": "hi",
-   "n": 24,
-   "shown": 15,
-   "drawn": 15,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 58,
+   "n": 135,
+   "shown": 73,
+   "drawn": 73,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 57,
    "nearAct": true,
-   "year": "2013",
-   "ha": "5,000 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1989",
+   "yearOpacity": "1",
+   "red": "500",
+   "redOpacity": "0.666667",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "0",
-    "1"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 7,
-   "scrollY": 1734,
+   "scrollY": 2321,
    "tier": "hi",
-   "n": 24,
-   "shown": 17,
-   "drawn": 17,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 60,
+   "n": 135,
+   "shown": 85,
+   "drawn": 85,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 58,
    "nearAct": true,
-   "year": "2016",
-   "ha": "5,700 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "1999",
+   "yearOpacity": "1",
+   "red": "1 900",
+   "redOpacity": "1",
+   "green": "4 500",
+   "greenOpacity": "0",
+   "gradTop": "0",
+   "link": "0",
    "beats": [
-    "0",
-    "1"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0.81",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 8,
-   "scrollY": 1922,
+   "scrollY": 2590,
    "tier": "hi",
-   "n": 24,
-   "shown": 20,
-   "drawn": 20,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
-   "fps": 60,
+   "n": 135,
+   "shown": 97,
+   "drawn": 97,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 58,
    "nearAct": true,
-   "year": "2020",
-   "ha": "6,500 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "2009",
+   "yearOpacity": "1",
+   "red": "2 600",
+   "redOpacity": "1",
+   "green": "4 500",
+   "greenOpacity": "0.166667",
+   "gradTop": "0.38",
+   "link": "0",
    "beats": [
-    "0",
-    "0.77"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0.07",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   },
   {
    "k": 9,
-   "scrollY": 2109,
+   "scrollY": 2858,
    "tier": "hi",
-   "n": 24,
-   "shown": 23,
-   "drawn": 23,
-   "loaded": 24,
-   "ladder": 24,
-   "frameBytes": 881224,
-   "pageBytes": 938229,
-   "bytesAtFirstScroll": 938229,
+   "n": 135,
+   "shown": 109,
+   "drawn": 109,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
    "fps": 60,
    "nearAct": true,
-   "year": "2025",
-   "ha": "7,100 hectares logged since 1991",
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "2019",
+   "yearOpacity": "1",
+   "red": "3 400",
+   "redOpacity": "1",
+   "green": "4 500",
+   "greenOpacity": "1",
+   "gradTop": "0.77",
+   "link": "0",
    "beats": [
-    "0",
-    "0"
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "1",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
+   ]
+  },
+  {
+   "k": 10,
+   "scrollY": 3127,
+   "tier": "hi",
+   "n": 135,
+   "shown": 121,
+   "drawn": 121,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 60,
+   "nearAct": true,
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "2025",
+   "yearOpacity": "1",
+   "red": "3 500",
+   "redOpacity": "1",
+   "green": "4 500",
+   "greenOpacity": "1",
+   "gradTop": "1",
+   "link": "1",
+   "beats": [
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "1",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
+   ]
+  },
+  {
+   "k": 11,
+   "scrollY": 3395,
+   "tier": "hi",
+   "n": 135,
+   "shown": 134,
+   "drawn": 134,
+   "loaded": 135,
+   "ladder": 135,
+   "frameBytes": 6671430,
+   "pageBytes": 6795756,
+   "bytesAtFirstScroll": 1750430,
+   "fps": 55,
+   "nearAct": true,
+   "firstRedFrame": 70,
+   "clockIn": 18,
+   "year": "2025",
+   "yearOpacity": "1",
+   "red": "3 500",
+   "redOpacity": "1",
+   "green": "4 500",
+   "greenOpacity": "1",
+   "gradTop": "1",
+   "link": "1",
+   "beats": [
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "The Nahmint River drains 19,200 hectares"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "From 1948, paler patches of younger fore"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "No record dates any cutting in this vall"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Each red shape is a dated cut, drawn in "
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "The province keeps two records of loggin"
+    },
+    {
+     "o": "0",
+     "lines": 4,
+     "text": "About 200 hectares the inventory still l"
+    },
+    {
+     "o": "0",
+     "lines": 3,
+     "text": "Since 1987, the records show 3,500 hecta"
+    }
    ]
   }
  ],
  "beforeFirstScroll": {
   "tier": "hi",
-  "n": 24,
+  "n": 135,
   "shown": 0,
   "drawn": 0,
-  "loaded": 24,
-  "ladder": 24,
-  "frameBytes": 881224,
-  "pageBytes": 938229,
+  "loaded": 34,
+  "ladder": 135,
+  "frameBytes": 1656404,
+  "pageBytes": 1750430,
   "bytesAtFirstScroll": null,
   "fps": 60,
-  "nearAct": true
+  "nearAct": true,
+  "firstRedFrame": 70,
+  "clockIn": 18
  },
- "netBytesBeforeFirstScroll": 928929,
+ "netBytesBeforeFirstScroll": 1810667,
+ "netByTypeBeforeFirstScroll": {
+  "page": 59137,
+  "frames": 1677592,
+  "fonts": 73938
+ },
+ "fonts": [
+  "Literata 500",
+  "Literata 600",
+  "Public Sans 400",
+  "Public Sans 500"
+ ],
  "geometry": {
-  "top": 421.359375,
-  "height": 2532,
+  "top": 441.171875,
+  "height": 3798,
   "vh": 844
  },
- "cta": "https://opencanopy.ca/map#lat=48.6500&lng=-124.5500&z=11.2&layers=forest-age",
- "netBytesTotal": 928929,
+ "beatLines": [
+  {
+   "lines": 4,
+   "height": 99,
+   "text": "The Nahmint River drains 19,200 hectares of Vancouver Island into Alberni Inlet. Green marks forest the provincial inventory puts at 250 years or older."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "From 1948, paler patches of younger forest start to appear, and today they cover 3,100 hectares."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "No record dates any cutting in this valley before 1987, so whatever cleared that ground is left undrawn."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "Each red shape is a dated cut, drawn in its year. 1990 was the busiest, with 340 hectares logged."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "The province keeps two records of logging, and in this valley only 33% of the logged ground appears in both."
+  },
+  {
+   "lines": 4,
+   "height": 99,
+   "text": "About 200 hectares the inventory still lists as old growth already carry a dated cutblock. What remains is 4,500 hectares, 23% of the watershed."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "Since 1987, the records show 3,500 hectares logged, 18% of the watershed. This is the view the live map opens on."
+  }
+ ],
+ "cta": "https://opencanopy.ca/map#lat=49.1514&lng=-125.0933&z=9.0&layers=forest-age",
+ "sources": [
+  "watershedHa: 19,200 ha",
+  "youngUndatedHa: 3,100 ha",
+  "recordStart: 1987",
+  "peakYear: 1990, 340",
+  "recordsAgree: 33",
+  "ogUnderCutblockHa: 200",
+  "ogHaToday: 4,500 ha, 23% of the watershed",
+  "loggedHa2025: 3,500 ha, 18% of the watershed"
+ ],
+ "netBytesTotal": 6825693,
+ "netByTypeTotal": {
+  "page": 59137,
+  "frames": 6692618,
+  "fonts": 73938
+ },
  "console": []
 }

@@ -24,6 +24,10 @@ ap.add_argument('--ay-km', type=float, default=31.0)
 ap.add_argument('--falloff-km', type=float, default=10.0)
 ap.add_argument('--rings', type=int, default=10)
 ap.add_argument('--alpha', type=float, default=0.25)
+ap.add_argument('--dim-boundary', help='count area (watershed); outside it, inside the lit ellipse, is dimmed, not hidden')
+ap.add_argument('--dim', type=float, default=0.70, help='darkness of the dimmed context')
+ap.add_argument('--dim-falloff-km', type=float, default=2.0)
+ap.add_argument('--dim-rings', type=int, default=16)
 a = ap.parse_args()
 
 fw = json.load(open(a.frames)); cx, cy = fw['Cf']
@@ -40,5 +44,13 @@ for k in range(1, a.rings + 1):
     inner = ell.buffer(-k * step, 128)
     ring = ell.difference(inner)
     feats.append({'type': 'Feature', 'properties': {'k': k, 'a': a.alpha}, 'geometry': mapping(transform(to_geo, ring))})
+if a.dim_boundary:
+    from shapely.geometry import shape
+    wsd = transform(to_alb, shape(json.load(open(a.dim_boundary))['features'][0]['geometry'])).buffer(300)
+    al = 1 - (1 - a.dim) ** (1 / a.dim_rings)
+    dstep = a.dim_falloff_km * 1000.0 / a.dim_rings
+    for k in range(1, a.dim_rings + 1):
+        piece = ell.difference(wsd.buffer(k * dstep, 64))
+        feats.append({'type': 'Feature', 'properties': {'k': 100 + k, 'a': round(al, 5)}, 'geometry': mapping(transform(to_geo, piece))})
 json.dump({'type': 'FeatureCollection', 'features': feats}, open(a.out, 'w'), separators=(',', ':'))
 print('lit ellipse %.0f x %.0f km around %s, falloff %.0f km in %d rings' % (2 * a.ax_km, 2 * a.ay_km, fw['Cf'], a.falloff_km, a.rings))

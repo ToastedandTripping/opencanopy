@@ -6,7 +6,7 @@
 <title>Frame Renderer</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0d0b; overflow: hidden; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0a0a0c; overflow: hidden; }
   #map { position: absolute; inset: 0; }
 </style>
 </head>
@@ -14,19 +14,44 @@
 <div id="map"></div>
 <script src="vendor/maplibre-gl.js"></script>
 <script>
-// Frame renderer. No UI, no attribution in the canvas (attribution lives in the player as text).
+// Frame renderer. No UI, no labels, no attribution in the canvas (attribution lives in the player as text).
 // Query: ?set=sample uses data/sample-*.json; default uses the real data/*.geojson.
+//        ?exag=1.3 sets the terrain exaggeration (default 1.0). Recorded by capture.mjs in capture-log.json.
 (function () {
   const q = new URLSearchParams(location.search);
   const prefix = q.get('set') === 'sample' ? 'sample-' : '';
+  const EXAG = Number(q.get('exag') || '1.0');
+  // Fog tuning (see WORKLOG "Nahmint render"): MapLibre 5.21 multiplies its terrain fog by a
+  // hard-coded pitch gate (0 under pitch 60). The spike's vendored copy defers that gate to
+  // window.__fogOpacity(pitch) when defined. Ramp: 0 at or under FOG_P0, 1 at or over FOG_P1,
+  // linear between, so the hand-over frames (pitch 12 to 0) carry no fog and match /map.
+  const FOG_GROUND = Number(q.get('fog') || '0.0');     // style sky.fog-ground-blend (chosen on test frames, WORKLOG)
+  const FOG_HORIZON = Number(q.get('hfog') || '0.8');   // style sky.horizon-fog-blend
+  const FOG_P0 = Number(q.get('fogp0') || '20');
+  const FOG_P1 = Number(q.get('fogp1') || '40');
+  // Gain: MapLibre's fog reaches 1 only at the far plane, which at pitch 62 lies well past the top
+  // of the frame, so the far field never saturates. The vendored shader clamps fog to 1, and the
+  // gain multiplies the squared fog factor so it saturates before the drawn terrain ends.
+  const FOG_GAIN = Number(q.get('foggain') || '4.5');
+  window.__fogTune = { p0: FOG_P0, p1: FOG_P1, gain: FOG_GAIN };
+  window.__fogOpacity = function (pitch) {
+    const t = window.__fogTune;
+    if (pitch <= t.p0) return 0;
+    if (pitch >= t.p1) return t.gain;
+    return t.gain * (pitch - t.p0) / (t.p1 - t.p0);
+  };
   const origin = location.origin;
 
-  // Colour decisions (documented in WORKLOG.md):
-  // background #0b0d0b everywhere (page background too, no seam), then a full-coverage "land"
-  // background layer #586156 at 0.60 (the mature token), then hillshade so relief reads on land,
-  // then OFM water polygons #0b0d0b ABOVE the hillshade so ocean and lakes stay flat dark (the
-  // terrarium DEM carries bathymetry, which would otherwise shade the sea floor), then young,
-  // old growth, logged. Logged sits above old growth.
+  // Look (brief section 3, Canopy palette DECISIONS 2026-10-11 seen colours, Saul section 0):
+  //   background #0a0a0c (page and map, so the far field dissolves into the page);
+  //   every forest class an OPAQUE fill in its seen colour, so overlapping records never darken
+  //   or double-paint: land #434842 (mature token, everything), young #696f67 (from y0 on),
+  //   old growth #72c980, logged #de3726 (above old growth and young);
+  //   then the hillshade ABOVE the fills from its own DEM source copy, low intensity, azimuth 315
+  //   fixed to the map (anchor 'map') so the light never swings with the camera's orbit;
+  //   then water #111114 opaque (the terrarium DEM carries bathymetry, so water must cover the
+  //   shaded sea floor); then the watershed outline #ededed at 0.35, 1 CSS px.
+  //   Sky and fog are all #0a0a0c: no sky colour, no horizon band, no lighting rig.
   const style = {
     version: 8,
     sources: {
@@ -37,31 +62,56 @@
       ofm: { type: 'vector', url: origin + '/ofm/planet' },
       stands: { type: 'geojson', data: origin + '/data/' + prefix + 'stands.geojson' },
       logged: { type: 'geojson', data: origin + '/data/' + prefix + 'logged.geojson' },
+      boundary: { type: 'geojson', data: origin + '/data/nahmint-watershed.geojson' },
+      // Lit area (scripts/make_mask.py): a hard outside polygon {k:-1, a:1} plus ten inward rings
+      // {k, a:0.25} giving a 10 km soft falloff around a 74 x 62 km ellipse on the valley, inside
+      // the render extent. Drawn ABOVE everything in the page background colour, scaled per frame
+      // by global state "mask" (1 until frame 100, 0 by frame 118), so no frame shows land beyond
+      // the data as unlogged forest.
+      mask: { type: 'geojson', data: origin + '/data/mask.geojson' },
+      // diagnostic only (?debugExtent=1): the render data extent, never in a delivered frame
+      extent: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-125.95, 48.85], [-124.55, 48.85], [-124.55, 49.50], [-125.95, 49.50], [-125.95, 48.85]]] } } },
     },
-    state: { year: { default: 0 } },
-    terrain: { source: 'dem', exaggeration: 1.4 },
+    state: { year: { default: 0 }, mask: { default: 1 } },
+    terrain: { source: 'dem', exaggeration: EXAG },
+    sky: {
+      'sky-color': '#0a0a0c',
+      'horizon-color': '#0a0a0c',
+      'fog-color': '#0a0a0c',
+      'fog-ground-blend': FOG_GROUND,
+      'horizon-fog-blend': FOG_HORIZON,
+      'sky-horizon-blend': 1.0,
+      'atmosphere-blend': 0.0,
+    },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#0b0d0b' } },
-      { id: 'land', type: 'background', paint: { 'background-color': '#586156', 'background-opacity': 0.60 } },
-      { id: 'hillshade', type: 'hillshade', source: 'demhs', paint: {
-          'hillshade-shadow-color': '#000000',
-          'hillshade-highlight-color': 'rgba(154,163,150,0.35)', // #9aa396, subtle
-          'hillshade-accent-color': 'rgba(0,0,0,0)',            // accent none
-          'hillshade-exaggeration': 0.35,                        // low intensity
-          'hillshade-illumination-anchor': 'map',
-      } },
-      { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': '#0b0d0b', 'fill-opacity': 1, 'fill-antialias': true } },
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0a0a0c' } },
+      { id: 'land', type: 'background', paint: { 'background-color': '#434842', 'background-opacity': 1 } },
       { id: 'young', type: 'fill', source: 'stands',
         filter: ['all', ['==', ['get', 'c'], 'young'], ['!=', ['get', 'y0'], null], ['>=', ['global-state', 'year'], ['get', 'y0']]],
-        paint: { 'fill-color': '#97a195', 'fill-opacity': 0.60, 'fill-antialias': false } },
+        paint: { 'fill-color': '#696f67', 'fill-opacity': 1, 'fill-antialias': false } },
       { id: 'oldgrowth', type: 'fill', source: 'stands',
         filter: ['==', ['get', 'c'], 'og'],
-        paint: { 'fill-color': '#80e691', 'fill-opacity': 0.85, 'fill-antialias': false } },
+        paint: { 'fill-color': '#72c980', 'fill-opacity': 1, 'fill-antialias': false } },
       { id: 'logged', type: 'fill', source: 'logged',
         filter: ['<=', ['get', 'y'], ['global-state', 'year']],
-        paint: { 'fill-color': '#ff3a26', 'fill-opacity': 0.85, 'fill-antialias': false } },
+        paint: { 'fill-color': '#de3726', 'fill-opacity': 1, 'fill-antialias': false } },
+      { id: 'hillshade', type: 'hillshade', source: 'demhs', paint: {
+          'hillshade-illumination-direction': 315,
+          'hillshade-illumination-anchor': 'map',
+          'hillshade-shadow-color': '#000000',
+          'hillshade-highlight-color': 'rgba(255,255,255,0.22)',
+          'hillshade-accent-color': 'rgba(0,0,0,0)',
+          'hillshade-exaggeration': 0.3,
+      } },
+      { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': '#111114', 'fill-opacity': 1, 'fill-antialias': true } },
+      { id: 'watershed', type: 'line', source: 'boundary', layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ededed', 'line-opacity': 0.35, 'line-width': 1 } },
+      { id: 'mask', type: 'fill', source: 'mask',
+        paint: { 'fill-color': '#0a0a0c', 'fill-opacity': ['*', ['get', 'a'], ['global-state', 'mask']], 'fill-antialias': false } },
     ],
   };
+  if (q.get('debugExtent') === '1') style.layers.push({ id: 'extent', type: 'line', source: 'extent', paint: { 'line-color': '#ffd400', 'line-width': 1.5 } });
+  window.__style = style;
 
   const map = new maplibregl.Map({
     container: 'map',
@@ -71,7 +121,7 @@
     fadeDuration: 0,              // no symbol/raster fade between frames: a frame is a still
     canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
     maxPitch: 85,
-    center: [-124.55, 48.65], zoom: 10, pitch: 0, bearing: 0,
+    center: [-125.0933, 49.1514], zoom: 8, pitch: 0, bearing: 0,
   });
   window.__map = map;
 
@@ -96,9 +146,13 @@
 
   window.mapReady = new Promise((res) => map.once('load', () => res(true)));
 
+  // A frame from frames.json: center, zoom, pitch, bearing, paddingTop (CSS px of top padding;
+  // the camera target lands paddingTop/2 CSS px below frame centre), year.
   window.setFrame = function (f) {
     map.setGlobalStateProperty('year', f.year);
-    map.jumpTo({ center: f.center, zoom: f.zoom, pitch: f.pitch, bearing: f.bearing });
+    map.setGlobalStateProperty('mask', typeof f.mask === 'number' ? f.mask : 1);
+    map.jumpTo({ center: f.center, zoom: f.zoom, pitch: f.pitch, bearing: f.bearing,
+      padding: { top: f.paddingTop || 0, bottom: 0, left: 0, right: 0 } });
     window.__frameIdleBase = idleSeq;
     map.triggerRepaint();
   };
@@ -126,6 +180,8 @@
       out.version = gl.getParameter(gl.VERSION);
     }
     out.maplibre = maplibregl.getVersion ? maplibregl.getVersion() : maplibregl.version;
+    out.exaggeration = EXAG;
+    out.fog = { groundBlend: FOG_GROUND, horizonBlend: FOG_HORIZON, opacityRamp: [FOG_P0, FOG_P1], gain: FOG_GAIN };
     return out;
   };
 })();

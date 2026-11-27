@@ -1,0 +1,60 @@
+{
+ "watershedHa": {
+  "value": 19200,
+  "shown": "19,200 ha",
+  "derivation": "BC Freshwater Atlas named watershed 9065 (Nahmint River), area in BC Albers; FWA AREA_HA 19,212.24",
+  "source": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds",
+  "hectares": "19,200 hectares"
+ },
+ "ogHaToday": {
+  "value": 4500,
+  "pct": 23,
+  "shown": "4,500 ha, 23% of the watershed",
+  "derivation": "VRI stands with PROJ_AGE_1 >= 250 and no harvest date, minus any dated cutblock, inside the watershed",
+  "source": "BC VRI 2024 Forest Vegetation Composite Rank 1 Layer (the pipeline download, scripts/pipeline/download.sh), now listed at https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024-",
+  "hectares": "4,500 hectares"
+ },
+ "loggedHa2025": {
+  "value": 3500,
+  "pct": 18,
+  "shown": "3,500 ha, 18% of the watershed",
+  "derivation": "union of VRI HARVEST_DATE stands and FTEN dated cutblocks (cap 2,000 ha on max(recorded, drawn)), no stand counted twice",
+  "source": "VRI as above, and WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW, https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "hectares": "3,500 hectares"
+ },
+ "recordStart": {
+  "value": 1987,
+  "derivation": "first year with dated logging inside the watershed in either record"
+ },
+ "youngUndatedHa": {
+  "value": 3100,
+  "pct": 16,
+  "shown": "3,100 ha",
+  "derivation": "VRI stands under 80 years with no harvest date, inside the watershed; origin year = 2025 - PROJ_AGE_1 (the composite is the 2024 vintage, so an origin may read one year late)",
+  "firstOrigin": 1948,
+  "hectares": "3,100 hectares"
+ },
+ "peakYear": {
+  "value": 1990,
+  "ha": 340,
+  "derivation": "largest one-year increase in the logged union"
+ },
+ "byDecadeHa": {
+  "1980": 500,
+  "1990": 1410,
+  "2000": 700,
+  "2010": 870,
+  "2020": 90
+ },
+ "recordsAgree": {
+  "bothHa": 1200,
+  "inventoryOnlyHa": 1900,
+  "ftenOnlyHa": 400,
+  "pctBoth": 33,
+  "derivation": "share of dated logged ground that appears in BOTH the forest inventory and the FTEN tenure record"
+ },
+ "ogUnderCutblockHa": {
+  "value": 200,
+  "derivation": "ground the inventory still lists as 250+ years old that carries a dated cutblock"
+ }
+}

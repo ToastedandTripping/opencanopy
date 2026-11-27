@@ -8,3 +8,8 @@ player/frames.json
 # real-data polygons are rebuilt by scripts/valley_series.py (55 MB, not committed)
 data/stands.geojson
 data/logged.geojson
+# regenerable by capture.mjs + encode.sh; contact sheets, logs and shots are the kept evidence
+out/webp/
+out/test-*/
+out/v4*/
+out/player-shots/*.png

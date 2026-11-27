@@ -1,7 +1,12 @@
 // Captures every frame in frames.json through render/index.html. HEADLESS ONLY.
 // usage: node capture.mjs [--set sample] [--base http://127.0.0.1:8787] [--from N] [--to N]
+//                         [--only 0,45,90] [--exag 1.0] [--out frames] [--timeout 120000]
+// frames.json is either the object schema {css:[w,h], dpr, frames:[...]} or (sample) a bare array.
 // Contract: a frame PNG is written only after the map reported idle with every tile loaded.
 // A frame that misses the gate is retried once; a second miss fails the whole run.
+// --only renders a subset without clearing the output folder; --out names a folder under out/
+// (default "frames"; the log goes beside it as out/<out>-capture-log.json, or out/capture-log.json
+// for the default folder).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -15,14 +20,21 @@ const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SET = arg('--set', 'real');
 const BASE = arg('--base', 'http://127.0.0.1:8787');
+const EXAG = arg('--exag', '1.0');
+const FOGQ = arg('--fog', null); // e.g. "fog=0.6&hfog=0.8&fogp0=20&fogp1=40", passed to the renderer
+const OUTNAME = arg('--out', 'frames');
 const prefix = SET === 'sample' ? 'sample-' : '';
-const frames = JSON.parse(fs.readFileSync(path.join(HERE, 'data', prefix + 'frames.json'), 'utf8'));
+const FJ = JSON.parse(fs.readFileSync(path.join(HERE, 'data', prefix + 'frames.json'), 'utf8'));
+const frames = Array.isArray(FJ) ? FJ : FJ.frames;
+const CSS = (!Array.isArray(FJ) && FJ.css) || [360, 640];
+const DPR = (!Array.isArray(FJ) && FJ.dpr) || 2;
 const FROM = Number(arg('--from', 0));
 const TO = Number(arg('--to', frames.length - 1));
-const OUT = path.join(HERE, 'out', 'frames');
-const LOG = path.join(HERE, 'out', 'capture-log.json');
+const ONLY = arg('--only', null) ? arg('--only').split(',').map(Number) : null;
+const OUT = path.join(HERE, 'out', OUTNAME);
+const LOG = path.join(HERE, 'out', OUTNAME === 'frames' ? 'capture-log.json' : OUTNAME + '-capture-log.json');
 const WORKLOG = path.join(HERE, 'WORKLOG.md');
-const TIMEOUT = 120_000;
+const TIMEOUT = Number(arg('--timeout', 120_000));
 
 const wl = (s) => { fs.appendFileSync(WORKLOG, s + '\n'); console.log(s); };
 const now = () => new Date().toISOString();
@@ -46,18 +58,23 @@ async function waitForLoad() {
 await waitForLoad();
 fs.mkdirSync(OUT, { recursive: true });
 
-if (FROM === 0) { for (const f of fs.readdirSync(OUT)) if (/^f\d{4}\.png$/.test(f)) fs.unlinkSync(path.join(OUT, f)); }
+const list = ONLY ? ONLY : Array.from({ length: TO - FROM + 1 }, (_, k) => FROM + k);
+if (!ONLY && FROM === 0) { for (const f of fs.readdirSync(OUT)) if (/^f\d{4}\.png$/.test(f)) fs.unlinkSync(path.join(OUT, f)); }
 
 const t0 = Date.now();
 const GPU_ARGS = ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'];
-const URL_ = `${BASE}/render/index.html${SET === 'sample' ? '?set=sample' : ''}`;
-const log = { set: SET, started: now(), viewport: '360x640@2', launchArgs: null, gpuAttempt: null, renderer: null, frames: [], totalMs: null, ok: false, failure: null };
+const qs = new URLSearchParams();
+if (SET === 'sample') qs.set('set', 'sample');
+qs.set('exag', EXAG);
+if (FOGQ) for (const [k, v] of new URLSearchParams(FOGQ)) qs.set(k, v);
+const URL_ = `${BASE}/render/index.html?${qs}`;
+const log = { set: SET, started: now(), viewport: `${CSS[0]}x${CSS[1]}@${DPR}`, exaggeration: Number(EXAG), fogQuery: FOGQ, out: OUT, only: ONLY, launchArgs: null, gpuAttempt: null, renderer: null, frames: [], totalMs: null, ok: false, failure: null };
 const writeLog = () => fs.writeFileSync(LOG, JSON.stringify(log, null, 1));
 
 // Opens the renderer and warms it on the first frame. Returns the page errors seen while doing so.
 async function open(launchArgs) {
   const browser = await chromium.launch({ headless: true, args: launchArgs });
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: CSS[0], height: CSS[1] }, deviceScaleFactor: DPR });
   const page = await ctx.newPage();
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -65,7 +82,7 @@ async function open(launchArgs) {
   await page.goto(URL_, { waitUntil: 'load' });
   await page.waitForFunction(() => window.mapReady, null, { timeout: 60_000 });
   await page.evaluate(() => window.mapReady);
-  await page.evaluate((fr) => window.setFrame(fr), frames[FROM]);
+  await page.evaluate((fr) => window.setFrame(fr), frames[list[0]]);
   await Promise.race([page.evaluate(() => window.frameReady()), new Promise((r) => setTimeout(r, TIMEOUT))]);
   const renderer = await page.evaluate(() => window.rendererInfo());
   return { browser, page, errs, renderer };
@@ -89,12 +106,12 @@ if (consoleErrs.length) wl(`- ${now()} warm-up errors on the capture browser: ${
 
 try {
   log.renderer = r.renderer;
-  wl(`- ${now()} WebGL renderer: ${JSON.stringify(log.renderer)} (launch args: ${JSON.stringify(log.launchArgs)})`);
+  wl(`- ${now()} WebGL renderer: ${JSON.stringify(log.renderer)} (launch args: ${JSON.stringify(log.launchArgs)}; out/${OUTNAME}; frames ${ONLY ? ONLY.join(',') : FROM + '..' + TO})`);
   if (/swiftshader|llvmpipe|software/i.test(JSON.stringify(log.renderer))) wl('  (software rasteriser: acceptable for pre-rendering, logged as such)');
 
-  for (let k = FROM; k <= TO; k++) {
+  for (const k of list) {
     const f = frames[k];
-    if (f.i !== k) throw new Error(`frames.json entry ${k} has i=${f.i}; refusing to guess`);
+    if (!f || f.i !== k) throw new Error(`frames.json entry ${k} has i=${f && f.i}; refusing to guess`);
     let ok = false, waitMs = 0, timedOut = 0;
     for (let attempt = 0; attempt < 2 && !ok; attempt++) {
       const s = Date.now();
@@ -136,5 +153,5 @@ try {
   log.finished = now();
   writeLog();
   await browser.close();
-  wl(`- ${now()} capture ${log.ok ? 'OK' : 'FAILED'}: ${log.frames.filter((x) => x.written).length} frames, total ${log.totalMs} ms, mean wait ${log.meanWaitMs} ms, max ${log.maxWaitMs} ms, map errors ${log.mapErrors.length}.`);
+  wl(`- ${now()} capture ${log.ok ? 'OK' : 'FAILED'} (out/${OUTNAME}, exaggeration ${EXAG}): ${log.frames.filter((x) => x.written).length} frames, total ${log.totalMs} ms, mean wait ${log.meanWaitMs} ms, max ${log.maxWaitMs} ms, map errors ${log.mapErrors.length}.`);
 }

@@ -1,0 +1,88 @@
+{
+ "set": "real",
+ "started": "2026-11-27T22:25:06.270Z",
+ "viewport": "360x640@2",
+ "exaggeration": 1,
+ "fogQuery": "fog=0.5&hfog=0.8",
+ "out": "/home/leesalo/.local/share/marvin/worktrees/opencanopy/scroll-story/research/scroll-cinema-2026-11/spike/out/test-fogA",
+ "only": [
+  0,
+  45,
+  90
+ ],
+ "launchArgs": [],
+ "gpuAttempt": {
+  "args": [
+   "--use-angle=gl",
+   "--enable-gpu",
+   "--ignore-gpu-blocklist"
+  ],
+  "renderer": {
+   "vendor": "Google Inc. (Google)",
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "maplibre": "5.21.0",
+   "exaggeration": 1,
+   "fog": {
+    "groundBlend": 0.5,
+    "horizonBlend": 0.8,
+    "opacityRamp": [
+     20,
+     40
+    ]
+   }
+  },
+  "warmupErrors": [
+   "pageerror: Could not compile fragment shader: "
+  ]
+ },
+ "renderer": {
+  "vendor": "Google Inc. (Google)",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "maplibre": "5.21.0",
+  "exaggeration": 1,
+  "fog": {
+   "groundBlend": 0.5,
+   "horizonBlend": 0.8,
+   "opacityRamp": [
+    20,
+    40
+   ]
+  }
+ },
+ "frames": [
+  {
+   "i": 0,
+   "year": 1945,
+   "waitMs": 1017,
+   "timedOut": false,
+   "attempts": 1,
+   "written": true
+  },
+  {
+   "i": 45,
+   "year": 1967,
+   "waitMs": 8873,
+   "timedOut": false,
+   "attempts": 1,
+   "written": true
+  },
+  {
+   "i": 90,
+   "year": 2003,
+   "waitMs": 8514,
+   "timedOut": false,
+   "attempts": 1,
+   "written": true
+  }
+ ],
+ "totalMs": 76745,
+ "ok": true,
+ "failure": null,
+ "meanWaitMs": 6135,
+ "maxWaitMs": 8873,
+ "mapErrors": [],
+ "consoleErrors": [],
+ "finished": "2026-11-27T22:26:23.018Z"
+}

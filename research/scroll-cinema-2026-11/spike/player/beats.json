@@ -1,4 +1,9 @@
 [
-  {"from": 0.05, "to": 0.40, "text": "PLACEHOLDER beat one. The orchestrator writes the real copy."},
-  {"from": 0.55, "to": 0.92, "text": "PLACEHOLDER beat two. The orchestrator writes the real copy."}
+  {"from": 0, "to": 0.13, "fact": "watershedHa", "text": "The Nahmint River drains {f:watershedHa.hectares} of Vancouver Island into Alberni Inlet. Green marks forest the provincial inventory puts at 250 years or older."},
+  {"from": 0.135, "to": 0.3, "fact": "youngUndatedHa", "text": "From {f:youngUndatedHa.firstOrigin}, paler patches of younger forest start to appear, and today they cover {f:youngUndatedHa.hectares}."},
+  {"from": 0.305, "to": 0.49, "fact": "recordStart", "text": "No record dates any cutting in this valley before {f:recordStart.value}, so whatever cleared that ground is left undrawn."},
+  {"from": 0.495, "to": 0.61, "fact": "peakYear", "text": "Each red shape is a dated cut, drawn in its year. {f:peakYear.value} was the busiest, with {f:peakYear.ha} hectares logged."},
+  {"from": 0.615, "to": 0.72, "fact": "recordsAgree", "text": "The province keeps two records of logging, and in this valley only {f:recordsAgree.pctBoth}% of the logged ground appears in both."},
+  {"from": 0.725, "to": 0.86, "fact": "ogUnderCutblockHa", "text": "About {f:ogUnderCutblockHa.value} hectares the inventory still lists as old growth already carry a dated cutblock. What remains is {f:ogHaToday.hectares}, {f:ogHaToday.pct}% of the watershed."},
+  {"from": 0.865, "to": 1.0, "fact": "loggedHa2025", "text": "Since {f:recordStart.value}, the records show {f:loggedHa2025.hectares} logged, {f:loggedHa2025.pct}% of the watershed. This is the view the live map opens on."}
 ]
