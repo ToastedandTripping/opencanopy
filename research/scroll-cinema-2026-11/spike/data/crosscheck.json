@@ -1,0 +1,32 @@
+{
+ "watershed_ha": {
+  "raster": 19212.8,
+  "series": 19212.2,
+  "diff_pct": 0.003
+ },
+ "logged_1990": {
+  "raster": 847.6,
+  "series": 847.8,
+  "diff_pct": -0.024
+ },
+ "logged_2000": {
+  "raster": 2058.8,
+  "series": 2059.4,
+  "diff_pct": -0.029
+ },
+ "logged_2010": {
+  "raster": 2619.9,
+  "series": 2620.8,
+  "diff_pct": -0.034
+ },
+ "logged_2025": {
+  "raster": 3594.4,
+  "series": 3596.0,
+  "diff_pct": -0.044
+ },
+ "og_today": {
+  "raster": 4577.3,
+  "series": 4578.2,
+  "diff_pct": -0.02
+ }
+}
