@@ -169,6 +169,8 @@
       var r = act.getBoundingClientRect();
       var travel = r.height - window.innerHeight;
       if (travel <= 0) return 0;
+      // sub-pixel scroll positions leave p at 0.9998, which floor() would keep off the last frame
+      if (travel + r.top < 1) return 1;
       return Math.min(1, Math.max(0, -r.top / travel));
     }
     var displayed = 0, shown = -1, shownDrawn = -1, dirty = true, lastCaption = -1;
@@ -193,7 +195,8 @@
         var drawnIdx = draw(idx);
         if (drawnIdx >= 0) shownDrawn = drawnIdx;
         dirty = false; // redrawn again when the index changes or a missing frame arrives
-        setCaption(idx);
+        // the year and hectares always describe the picture on screen, not the frame we wanted
+        if (drawnIdx >= 0) setCaption(drawnIdx);
       }
       for (var k = 0; k < beatEls.length; k++) {
         var o = Math.round(beatOpacity(beatEls[k], p) * 100) / 100;
@@ -208,7 +211,7 @@
     function renderDebug(idx, target) {
       dbg.textContent =
         'tier      ' + tier + '\n' +
-        'index     ' + idx + ' / ' + (n - 1) + ' (target ' + target + ')\n' +
+        'index     ' + idx + ' drawn ' + shownDrawn + ' / ' + (n - 1) + ' (target ' + target + ')\n' +
         'loaded    ' + loadedCount + ' / ' + order.length + '\n' +
         'fps       ' + fps + '\n' +
         'frames KB ' + Math.round(frameBytes / 1024) + '\n' +
@@ -217,7 +220,7 @@
     }
     if (DEBUG) { dbg.hidden = false; }
     window.__player = {
-      state: function () { return { tier: tier, n: n, shown: shown, loaded: loadedCount, ladder: order.length, frameBytes: frameBytes, pageBytes: pageBytes(), bytesAtFirstScroll: bytesAtFirstScroll, fps: fps, nearAct: nearAct }; },
+      state: function () { return { tier: tier, n: n, shown: shown, drawn: shownDrawn, loaded: loadedCount, ladder: order.length, frameBytes: frameBytes, pageBytes: pageBytes(), bytesAtFirstScroll: bytesAtFirstScroll, fps: fps, nearAct: nearAct }; },
       snapshot: function () { return canvas.toDataURL('image/png'); },
     };
 
@@ -262,7 +265,7 @@
       img.loading = 'lazy';
       img.width = tier === 'hi' ? 720 : 540; img.height = tier === 'hi' ? 1280 : 960;
       var cap = document.createElement('figcaption');
-      cap.innerHTML = '<strong>' + c.year + '</strong>' + haLine(c);
+      cap.innerHTML = '<strong>' + c.year + '</strong> ' + haLine(c);
       fig.appendChild(img); fig.appendChild(cap);
       wrap.appendChild(fig);
     });

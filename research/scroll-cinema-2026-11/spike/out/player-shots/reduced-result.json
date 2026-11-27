@@ -1,0 +1,42 @@
+{
+ "tier": "reduced",
+ "steps": [],
+ "beforeFirstScroll": {
+  "reduced": true,
+  "tier": "hi",
+  "n": 24
+ },
+ "netBytesBeforeFirstScroll": 229395,
+ "stills": [
+  {
+   "src": "hi/f0000.webp",
+   "cap": "1990 0 hectares logged since 1991",
+   "ok": true
+  },
+  {
+   "src": "hi/f0006.webp",
+   "cap": "1999 700 hectares logged since 1991",
+   "ok": true
+  },
+  {
+   "src": "hi/f0012.webp",
+   "cap": "2008 3,300 hectares logged since 1991",
+   "ok": true
+  },
+  {
+   "src": "hi/f0017.webp",
+   "cap": "2016 5,700 hectares logged since 1991",
+   "ok": true
+  },
+  {
+   "src": "hi/f0023.webp",
+   "cap": "2025 7,100 hectares logged since 1991",
+   "ok": true
+  }
+ ],
+ "final": "By 2025, 7,100 hectares of this valley had been logged since 1991.",
+ "actHidden": true,
+ "pageHeight": 4524,
+ "netBytesTotal": 229395,
+ "console": []
+}

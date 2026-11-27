@@ -1,7 +1,26 @@
 {
  "set": "sample",
- "started": "2026-11-27T21:43:16.054Z",
+ "started": "2026-11-27T22:02:46.349Z",
  "viewport": "360x640@2",
+ "launchArgs": [
+  "--use-angle=gl",
+  "--enable-gpu",
+  "--ignore-gpu-blocklist"
+ ],
+ "gpuAttempt": {
+  "args": [
+   "--use-angle=gl",
+   "--enable-gpu",
+   "--ignore-gpu-blocklist"
+  ],
+  "renderer": {
+   "vendor": "Google Inc. (Google)",
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "maplibre": "5.21.0"
+  },
+  "warmupErrors": []
+ },
  "renderer": {
   "vendor": "Google Inc. (Google)",
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -12,7 +31,7 @@
   {
    "i": 0,
    "year": 1990,
-   "waitMs": 29044,
+   "waitMs": 976,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -20,7 +39,7 @@
   {
    "i": 1,
    "year": 1992,
-   "waitMs": 15664,
+   "waitMs": 6803,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -28,7 +47,7 @@
   {
    "i": 2,
    "year": 1993,
-   "waitMs": 25117,
+   "waitMs": 8133,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -36,7 +55,7 @@
   {
    "i": 3,
    "year": 1995,
-   "waitMs": 23838,
+   "waitMs": 11600,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -44,7 +63,7 @@
   {
    "i": 4,
    "year": 1996,
-   "waitMs": 21024,
+   "waitMs": 14318,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -52,7 +71,7 @@
   {
    "i": 5,
    "year": 1998,
-   "waitMs": 14637,
+   "waitMs": 12504,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -60,7 +79,7 @@
   {
    "i": 6,
    "year": 1999,
-   "waitMs": 9825,
+   "waitMs": 12010,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -68,7 +87,7 @@
   {
    "i": 7,
    "year": 2001,
-   "waitMs": 12391,
+   "waitMs": 2681,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -76,7 +95,7 @@
   {
    "i": 8,
    "year": 2002,
-   "waitMs": 13632,
+   "waitMs": 4923,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -84,7 +103,7 @@
   {
    "i": 9,
    "year": 2004,
-   "waitMs": 6480,
+   "waitMs": 8093,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -92,7 +111,7 @@
   {
    "i": 10,
    "year": 2005,
-   "waitMs": 9578,
+   "waitMs": 3562,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -100,7 +119,7 @@
   {
    "i": 11,
    "year": 2007,
-   "waitMs": 11024,
+   "waitMs": 4064,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -108,7 +127,7 @@
   {
    "i": 12,
    "year": 2008,
-   "waitMs": 6539,
+   "waitMs": 5568,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -116,7 +135,7 @@
   {
    "i": 13,
    "year": 2010,
-   "waitMs": 6898,
+   "waitMs": 6771,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -124,7 +143,7 @@
   {
    "i": 14,
    "year": 2011,
-   "waitMs": 8792,
+   "waitMs": 2938,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -132,7 +151,7 @@
   {
    "i": 15,
    "year": 2013,
-   "waitMs": 8006,
+   "waitMs": 2614,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -140,7 +159,7 @@
   {
    "i": 16,
    "year": 2014,
-   "waitMs": 6537,
+   "waitMs": 1982,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -148,7 +167,7 @@
   {
    "i": 17,
    "year": 2016,
-   "waitMs": 5018,
+   "waitMs": 2440,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -156,7 +175,7 @@
   {
    "i": 18,
    "year": 2017,
-   "waitMs": 5298,
+   "waitMs": 2160,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -164,7 +183,7 @@
   {
    "i": 19,
    "year": 2019,
-   "waitMs": 4125,
+   "waitMs": 2669,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -172,7 +191,7 @@
   {
    "i": 20,
    "year": 2020,
-   "waitMs": 2925,
+   "waitMs": 3248,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -180,7 +199,7 @@
   {
    "i": 21,
    "year": 2022,
-   "waitMs": 2553,
+   "waitMs": 2300,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -188,7 +207,7 @@
   {
    "i": 22,
    "year": 2023,
-   "waitMs": 2425,
+   "waitMs": 1952,
    "timedOut": false,
    "attempts": 1,
    "written": true
@@ -196,20 +215,18 @@
   {
    "i": 23,
    "year": 2025,
-   "waitMs": 2316,
+   "waitMs": 2975,
    "timedOut": false,
    "attempts": 1,
    "written": true
   }
  ],
- "totalMs": 296137,
+ "totalMs": 167016,
  "ok": true,
  "failure": null,
- "meanWaitMs": 10570,
- "maxWaitMs": 29044,
+ "meanWaitMs": 5304,
+ "maxWaitMs": 14318,
  "mapErrors": [],
- "consoleErrors": [
-  "pageerror: Could not compile fragment shader: "
- ],
- "finished": "2026-11-27T21:48:11.067Z"
+ "consoleErrors": [],
+ "finished": "2026-11-27T22:05:33.370Z"
 }

@@ -1,0 +1,8 @@
+[
+  {"from": 0.00, "to": 0.13, "text": "The Nahmint River drains into Alberni Inlet, on Vancouver Island. Green marks forest the provincial inventory puts at 250 years or older."},
+  {"from": 0.13, "to": 0.32, "text": "The paler patches are younger forest, each appearing in the year it started to grow."},
+  {"from": 0.30, "to": 0.50, "text": "No record dates any cutting in this valley before {recordStart}, so whatever cleared that ground is left undrawn."},
+  {"from": 0.50, "to": 0.72, "text": "From {recordStart}, each red shape is a cut the records date, drawn in the year it was made."},
+  {"from": 0.72, "to": 0.87, "text": "The green that is left is the forest the inventory still puts at 250 years or older."},
+  {"from": 0.87, "to": 1.00, "text": "This is the view the live map opens on, at the same place. The thin line is the watershed the figures count."}
+]
