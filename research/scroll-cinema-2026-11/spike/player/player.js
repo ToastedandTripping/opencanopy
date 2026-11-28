@@ -45,7 +45,7 @@
   // ---- formatting: floor to the nearest 100, never round up; comma thousands, as the copy (Jen C4) ----
   function fmtHa(ha) {
     var v = Math.max(0, Math.floor((ha || 0) / 100) * 100);
-    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
   function haAtYear(series, year) {
     var ys = series.years, v = 0;

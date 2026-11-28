@@ -331,6 +331,9 @@ C is the version to try once A's engine is proven, because it reuses it.
 
 ## 3. The spike: real frames from real data, scrubbed on scroll
 
+**Open on the phone:** https://claude.ai/artifact/EVgSMbn2jVNPCPREwjj2h8 (private to Lee's account;
+published 2026-11-27 after Jen's review, version 5 of the frames).
+
 Everything under `spike/`. Pipeline, in order, each step a script someone can rerun:
 
 1. `scripts/extract_bbox.py` pulls southwest Vancouver Island out of the May 2026 checkpoint
@@ -368,7 +371,17 @@ Everything under `spike/`. Pipeline, in order, each step a script someone can re
 - The seam into /map lines up by eye at the same camera, but /map still draws the old palette,
   so in production the hand-over is a recolour until the Canopy tile rebuild ships.
 
-**Not verified:** a real phone (Lee's Pixel is the judge), iOS Safari, scroll feel and lerp on a
+**Review.** Jen (2026-11-27, `review-jen.md`) failed version 4 with seven FAILs and eight
+CONCERNs. All seven FAILs are applied in version 5: the honesty sentence no longer sits over red
+that looks counted (hard dim at the watershed line, line kept visible to the last frame), the
+young-forest sentence now runs when that forest is visible (beats 2 and 3 back in Saul's order),
+the reveal takes 18 frames instead of 6 with the arc artefact removed, the instrument and the
+closing copy hold contrast over the revealed map, the last sentence stays up, and Sources and
+method reads as sentences with a source on every entry. CONCERNs C2, C4, C5, C8 and NOTEs N1 to
+N4 are applied too. C1, C3, C6 and C7 are for Lee (section 5). Version 5 after the fixes:
+1.67 MB before first scroll, 5.5 MB in total.
+
+**Not verified:** the artifact inside the claude.ai viewer, a real phone (Lee's Pixel is the judge), iOS Safari, scroll feel and lerp on a
 device, a backward scrub on a device, a hardware GPU render, Literata's tabular figures on
 Android, and a pixel diff of frame 134 against live /map.
 
@@ -381,7 +394,13 @@ Android, and a pixel diff of frame 134 against live /map.
 2. **The amendment** (section 4): allow a scroll to drive a camera only through frames rendered in
    advance and captured after every tile painted. Reversible; until he says yes, nothing like this
    ships, and the beta order is untouched.
-3. **Where it would live**, only if 1 and 2 are yes: (a) inside the intro film as its last act
+3. **Four things Jen could not settle from a desk** (her C1, C3, C6, C7): whether the
+   two-records beat may stay a sentence the picture cannot illustrate, or earn its own red tint
+   (a palette amendment); whether ground the inventory gives no age (a straight-edged area north
+   of the valley) may keep the land colour once the reveal is done, which reads as standing
+   forest; whether the lit valley on a dark field reads as a place or as a stage set; and whether
+   the frames look soft beside the type on the Pixel (sharper frames cost about double the bytes).
+4. **Where it would live**, only if 1 and 2 are yes: (a) inside the intro film as its last act
    before the hand-over, (b) as the opening of the scroll story below the film, or (c) as a
    standalone valley page, one per watershed, linked from /map. Recommendation: (c) first,
    because it needs no change to the beta's opening, it proves the engine on a page nobody

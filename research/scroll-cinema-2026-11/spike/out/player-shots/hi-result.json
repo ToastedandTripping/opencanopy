@@ -3,16 +3,16 @@
  "steps": [
   {
    "k": 0,
-   "scrollY": 441,
+   "scrollY": 466,
    "tier": "hi",
    "n": 135,
    "shown": 0,
    "drawn": 0,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -21,7 +21,7 @@
    "yearOpacity": "0",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -29,17 +29,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -53,28 +53,28 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 1,
-   "scrollY": 710,
+   "scrollY": 735,
    "tier": "hi",
    "n": 135,
    "shown": 12,
    "drawn": 12,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -83,7 +83,7 @@
    "yearOpacity": "0",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -91,17 +91,17 @@
     {
      "o": "1",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -115,28 +115,28 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 2,
-   "scrollY": 978,
+   "scrollY": 1003,
    "tier": "hi",
    "n": 135,
    "shown": 24,
    "drawn": 24,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -145,7 +145,7 @@
    "yearOpacity": "1",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -153,17 +153,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "1",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -177,28 +177,28 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 3,
-   "scrollY": 1247,
+   "scrollY": 1272,
    "tier": "hi",
    "n": 135,
    "shown": 36,
    "drawn": 36,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -207,7 +207,7 @@
    "yearOpacity": "1",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -215,17 +215,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "1",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -239,28 +239,28 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 4,
-   "scrollY": 1515,
+   "scrollY": 1541,
    "tier": "hi",
    "n": 135,
    "shown": 48,
    "drawn": 48,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -269,7 +269,7 @@
    "yearOpacity": "1",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -277,17 +277,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "1",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -301,28 +301,28 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 5,
-   "scrollY": 1784,
+   "scrollY": 1809,
    "tier": "hi",
    "n": 135,
    "shown": 60,
    "drawn": 60,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
@@ -331,7 +331,7 @@
    "yearOpacity": "1",
    "red": "0",
    "redOpacity": "0",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -339,17 +339,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "1",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -363,29 +363,29 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 6,
-   "scrollY": 2052,
+   "scrollY": 2078,
    "tier": "hi",
    "n": 135,
    "shown": 73,
    "drawn": 73,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
-   "fps": 57,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
+   "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
@@ -393,7 +393,7 @@
    "yearOpacity": "1",
    "red": "500",
    "redOpacity": "0.666667",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -401,17 +401,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "1",
@@ -425,37 +425,37 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 7,
-   "scrollY": 2321,
+   "scrollY": 2346,
    "tier": "hi",
    "n": 135,
    "shown": 85,
    "drawn": 85,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
-   "fps": 58,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
+   "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
    "year": "1999",
    "yearOpacity": "1",
-   "red": "1 900",
+   "red": "1,900",
    "redOpacity": "1",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0",
    "gradTop": "0",
    "link": "0",
@@ -463,17 +463,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -487,37 +487,37 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 8,
-   "scrollY": 2590,
+   "scrollY": 2615,
    "tier": "hi",
    "n": 135,
    "shown": 97,
    "drawn": 97,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
-   "fps": 58,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
+   "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
    "year": "2009",
    "yearOpacity": "1",
-   "red": "2 600",
+   "red": "2,600",
    "redOpacity": "1",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "0.166667",
    "gradTop": "0.38",
    "link": "0",
@@ -525,17 +525,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -549,37 +549,37 @@
     },
     {
      "o": "0.07",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 9,
-   "scrollY": 2858,
+   "scrollY": 2883,
    "tier": "hi",
    "n": 135,
    "shown": 109,
    "drawn": 109,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
    "year": "2019",
    "yearOpacity": "1",
-   "red": "3 400",
+   "red": "3,400",
    "redOpacity": "1",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "1",
    "gradTop": "0.77",
    "link": "0",
@@ -587,17 +587,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -611,37 +611,37 @@
     },
     {
      "o": "1",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 10,
-   "scrollY": 3127,
+   "scrollY": 3152,
    "tier": "hi",
    "n": 135,
    "shown": 121,
    "drawn": 121,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
    "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
    "year": "2025",
    "yearOpacity": "1",
-   "red": "3 500",
+   "red": "3,500",
    "redOpacity": "1",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "1",
    "gradTop": "1",
    "link": "1",
@@ -649,17 +649,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -673,37 +673,37 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
      "o": "1",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   },
   {
    "k": 11,
-   "scrollY": 3395,
+   "scrollY": 3420,
    "tier": "hi",
    "n": 135,
    "shown": 134,
    "drawn": 134,
    "loaded": 135,
    "ladder": 135,
-   "frameBytes": 6671430,
-   "pageBytes": 6795756,
-   "bytesAtFirstScroll": 1750430,
-   "fps": 55,
+   "frameBytes": 5364796,
+   "pageBytes": 5491056,
+   "bytesAtFirstScroll": 1608024,
+   "fps": 60,
    "nearAct": true,
    "firstRedFrame": 70,
    "clockIn": 18,
    "year": "2025",
    "yearOpacity": "1",
-   "red": "3 500",
+   "red": "3,500",
    "redOpacity": "1",
-   "green": "4 500",
+   "green": "4,500",
    "greenOpacity": "1",
    "gradTop": "1",
    "link": "1",
@@ -711,17 +711,17 @@
     {
      "o": "0",
      "lines": 4,
-     "text": "The Nahmint River drains 19,200 hectares"
+     "text": "The lit ground is the Nahmint River's wa"
     },
     {
      "o": "0",
      "lines": 3,
-     "text": "From 1948, paler patches of younger fore"
+     "text": "No record dates any cutting inside the w"
     },
     {
      "o": "0",
-     "lines": 3,
-     "text": "No record dates any cutting in this vall"
+     "lines": 4,
+     "text": "Paler ground spreads across the slopes t"
     },
     {
      "o": "0",
@@ -735,13 +735,13 @@
     },
     {
      "o": "0",
-     "lines": 4,
-     "text": "About 200 hectares the inventory still l"
+     "lines": 3,
+     "text": "Forest of 250 years or more still covers"
     },
     {
-     "o": "0",
-     "lines": 3,
-     "text": "Since 1987, the records show 3,500 hecta"
+     "o": "1",
+     "lines": 4,
+     "text": "Since 1987, dated cuts cover 3,500 hecta"
     }
    ]
   }
@@ -751,20 +751,20 @@
   "n": 135,
   "shown": 0,
   "drawn": 0,
-  "loaded": 34,
+  "loaded": 43,
   "ladder": 135,
-  "frameBytes": 1656404,
-  "pageBytes": 1750430,
+  "frameBytes": 1509364,
+  "pageBytes": 1608024,
   "bytesAtFirstScroll": null,
   "fps": 60,
   "nearAct": true,
   "firstRedFrame": 70,
   "clockIn": 18
  },
- "netBytesBeforeFirstScroll": 1810667,
+ "netBytesBeforeFirstScroll": 1665561,
  "netByTypeBeforeFirstScroll": {
-  "page": 59137,
-  "frames": 1677592,
+  "page": 63257,
+  "frames": 1528366,
   "fonts": 73938
  },
  "fonts": [
@@ -774,7 +774,7 @@
   "Public Sans 500"
  ],
  "geometry": {
-  "top": 441.171875,
+  "top": 466.359375,
   "height": 3798,
   "vh": 844
  },
@@ -782,54 +782,54 @@
   {
    "lines": 4,
    "height": 99,
-   "text": "The Nahmint River drains 19,200 hectares of Vancouver Island into Alberni Inlet. Green marks forest the provincial inventory puts at 250 years or older."
+   "text": "The lit ground is the Nahmint River's watershed, 19,200 hectares draining into Alberni Inlet. Green is forest the inventory puts at 250 years or older."
   },
   {
    "lines": 3,
    "height": 74,
-   "text": "From 1948, paler patches of younger forest start to appear, and today they cover 3,100 hectares."
-  },
-  {
-   "lines": 3,
-   "height": 74,
-   "text": "No record dates any cutting in this valley before 1987, so whatever cleared that ground is left undrawn."
-  },
-  {
-   "lines": 3,
-   "height": 74,
-   "text": "Each red shape is a dated cut, drawn in its year. 1990 was the busiest, with 340 hectares logged."
-  },
-  {
-   "lines": 3,
-   "height": 74,
-   "text": "The province keeps two records of logging, and in this valley only 33% of the logged ground appears in both."
+   "text": "No record dates any cutting inside the watershed before 1987, so for these years nothing in it is drawn red."
   },
   {
    "lines": 4,
    "height": 99,
-   "text": "About 200 hectares the inventory still lists as old growth already carry a dated cutblock. What remains is 4,500 hectares, 23% of the watershed."
+   "text": "Paler ground spreads across the slopes through these decades. It is younger forest with no harvest date in the inventory, 3,100 hectares of it today."
   },
   {
    "lines": 3,
    "height": 74,
-   "text": "Since 1987, the records show 3,500 hectares logged, 18% of the watershed. This is the view the live map opens on."
+   "text": "Each red shape is a dated cut, drawn in the year it was made. 1990 was the busiest year, with 340 hectares cut."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "The province keeps two records of logging, and inside the watershed 33% of the logged ground appears in both."
+  },
+  {
+   "lines": 3,
+   "height": 74,
+   "text": "Forest of 250 years or more still covers 4,500 hectares, which is 23% of the watershed."
+  },
+  {
+   "lines": 4,
+   "height": 99,
+   "text": "Since 1987, dated cuts cover 3,500 hectares inside the line. That is 18% of the watershed, on the same view the live map opens with."
   }
  ],
  "cta": "https://opencanopy.ca/map#lat=49.1514&lng=-125.0933&z=9.0&layers=forest-age",
  "sources": [
-  "watershedHa: 19,200 ha",
-  "youngUndatedHa: 3,100 ha",
-  "recordStart: 1987",
-  "peakYear: 1990, 340",
-  "recordsAgree: 33",
-  "ogUnderCutblockHa: 200",
-  "ogHaToday: 4,500 ha, 23% of the watershed",
-  "loggedHa2025: 3,500 ha, 18% of the watershed"
+  "Size of the Nahmint River watershed: 19,200 ha",
+  "Forest 250 years or older today: 4,500 ha, 23% of the watershed",
+  "Logged since the record began: 3,500 ha, 18% of the watershed",
+  "Year of the first dated cut: 1987",
+  "Younger forest with no harvest date: 3,100 ha",
+  "Busiest year on record: 1990, 340 ha",
+  "Logged ground that appears in both records: 33%",
+  "Old growth in the inventory that carries a dated cutblock: 200 ha"
  ],
- "netBytesTotal": 6825693,
+ "netBytesTotal": 5520993,
  "netByTypeTotal": {
-  "page": 59137,
-  "frames": 6692618,
+  "page": 63257,
+  "frames": 5383798,
   "fonts": 73938
  },
  "console": []

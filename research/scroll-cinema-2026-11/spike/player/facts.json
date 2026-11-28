@@ -3,28 +3,38 @@
   "value": 19200,
   "shown": "19,200 ha",
   "derivation": "BC Freshwater Atlas named watershed 9065 (Nahmint River), area in BC Albers; FWA AREA_HA 19,212.24",
-  "source": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds",
-  "hectares": "19,200 hectares"
+  "source": "BC Freshwater Atlas named watersheds: https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds",
+  "hectares": "19,200 hectares",
+  "label": "Size of the Nahmint River watershed",
+  "method": "Area of the Freshwater Atlas named watershed, measured in BC Albers. The Atlas gives 19,212.24 ha."
  },
  "ogHaToday": {
   "value": 4500,
   "pct": 23,
   "shown": "4,500 ha, 23% of the watershed",
   "derivation": "VRI stands with PROJ_AGE_1 >= 250 and no harvest date, minus any dated cutblock, inside the watershed",
-  "source": "BC VRI 2024 Forest Vegetation Composite Rank 1 Layer (the pipeline download, scripts/pipeline/download.sh), now listed at https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024-",
-  "hectares": "4,500 hectares"
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "hectares": "4,500 hectares",
+  "label": "Forest 250 years or older today",
+  "method": "Inventory stands aged 250 years or more with no harvest date, minus any ground under a dated cutblock."
  },
  "loggedHa2025": {
   "value": 3500,
   "pct": 18,
   "shown": "3,500 ha, 18% of the watershed",
   "derivation": "union of VRI HARVEST_DATE stands and FTEN dated cutblocks (cap 2,000 ha on max(recorded, drawn)), no stand counted twice",
-  "source": "VRI as above, and WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW, https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
-  "hectares": "3,500 hectares"
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "hectares": "3,500 hectares",
+  "label": "Logged since the record began",
+  "method": "Every stand with a harvest date in either record, counted once even where both record it. Blocks of 2,000 ha or more are tenure boundaries, not cuts, and are left out."
  },
  "recordStart": {
   "value": 1987,
-  "derivation": "first year with dated logging inside the watershed in either record"
+  "derivation": "first year with dated logging inside the watershed in either record",
+  "label": "Year of the first dated cut",
+  "method": "The earliest harvest date inside the watershed in either the forest inventory or the tenure cutblock record.",
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "shown": "1987"
  },
  "youngUndatedHa": {
   "value": 3100,
@@ -32,12 +42,19 @@
   "shown": "3,100 ha",
   "derivation": "VRI stands under 80 years with no harvest date, inside the watershed; origin year = 2025 - PROJ_AGE_1 (the composite is the 2024 vintage, so an origin may read one year late)",
   "firstOrigin": 1948,
-  "hectares": "3,100 hectares"
+  "hectares": "3,100 hectares",
+  "label": "Younger forest with no harvest date",
+  "method": "Inventory stands under 80 years old with no harvest date, inside the watershed. Each appears in the year it started growing, 2025 minus its age, which may read a year late because the inventory is the 2024 edition.",
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024-"
  },
  "peakYear": {
   "value": 1990,
   "ha": 340,
-  "derivation": "largest one-year increase in the logged union"
+  "derivation": "largest one-year increase in the logged union",
+  "label": "Busiest year on record",
+  "method": "The year in which the logged area inside the watershed grew the most.",
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "shown": "1990, 340 ha"
  },
  "byDecadeHa": {
   "1980": 500,
@@ -51,10 +68,18 @@
   "inventoryOnlyHa": 1900,
   "ftenOnlyHa": 400,
   "pctBoth": 33,
-  "derivation": "share of dated logged ground that appears in BOTH the forest inventory and the FTEN tenure record"
+  "derivation": "share of dated logged ground that appears in BOTH the forest inventory and the FTEN tenure record",
+  "label": "Logged ground that appears in both records",
+  "method": "Of all the logged ground inside the watershed, the share recorded in both the forest inventory and the tenure cutblock record. The rest is in one record only: 1,900 ha in the inventory alone and 400 ha in the cutblock record alone.",
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "shown": "33%"
  },
  "ogUnderCutblockHa": {
   "value": 200,
-  "derivation": "ground the inventory still lists as 250+ years old that carries a dated cutblock"
+  "derivation": "ground the inventory still lists as 250+ years old that carries a dated cutblock",
+  "label": "Old growth in the inventory that carries a dated cutblock",
+  "method": "Ground the inventory still lists as 250 years or older on which the tenure record dates a cutblock.",
+  "source": "BC Vegetation Resources Inventory, 2024 composite: https://catalogue.data.gov.bc.ca/dataset/vri-historical-vegetation-resource-inventory-2002-2024- ; BC forest tenure cutblocks (FTEN): https://catalogue.data.gov.bc.ca/dataset/forest-tenure-cutblock-polygons-fta-4-0",
+  "shown": "200 ha"
  }
 }

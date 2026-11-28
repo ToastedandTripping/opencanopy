@@ -151,3 +151,4 @@ Deviations and report items: the two spike-local MapLibre patches (pitch gate de
 - 2026-11-28T00:46:11.826Z capture load gate: 1-min load 1.93, under 8, starting.
 - 2026-11-28T00:46:30.789Z WebGL renderer: {"vendor":"Google Inc. (Google)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","maplibre":"5.21.0","exaggeration":1,"fog":{"groundBlend":0,"horizonBlend":0.8,"opacityRamp":[20,40],"gain":4.5}} (launch args: ["--use-angle=gl","--enable-gpu","--ignore-gpu-blocklist"]; out/frames; frames 0..134)
   (software rasteriser: acceptable for pre-rendering, logged as such)
+- 2026-11-28T00:52:48.032Z capture OK (out/frames, exaggeration 1.0): 135 frames, total 396090 ms, mean wait 2471 ms, max 5057 ms, map errors 0.
