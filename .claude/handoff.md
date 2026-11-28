@@ -54,10 +54,14 @@ in this project has already been ruled on, usually for a reason that is not obvi
 
 - **Next (brief 2026-11-10):** the PMTiles header timeout on slow devices (owed above), then G1 per beta-resequence.md (OPS, M1a, S0a).
 
+- **Scroll-cinema spike (canopy-scroll, 2026-11-27), waiting on Lee's phone:** pre-rendered frames of the Nahmint River watershed, 1945 to 2025, scrubbed by scroll, one sourced figure per beat. Private artifact https://claude.ai/artifact/EVgSMbn2jVNPCPREwjj2h8; design, fact spine, Jen review and amendment wording in research/scroll-cinema-2026-11/DESIGN.md (branch marvin/scroll-story, pushed, never for main). Nothing ships and the beta order is untouched until Lee rules on the amendment.
+
 ## Open questions awaiting Lee
 
 | Question | Why it matters | Raised |
 |---|---|---|
+| Amend the 2026-10-08 film ruling so a scroll may drive a camera only through frames rendered in advance and captured after every tile painted? (wording in research/scroll-cinema-2026-11/DESIGN.md section 4) | The ruling says 'scrolling never drives the camera' because a live camera outran tile loads; pre-rendered frames cannot outrun tiles, but the letter forbids them | 2026-11-27 |
+| After the phone check: does the Nahmint scroll film earn a place, and where (in the intro film, opening the scroll story, or a standalone valley page)? | Recommendation is a standalone valley page first, the seed of the watershed report card (charter goal 2) | 2026-11-27 |
 
 ### Resolved (2026-08-26, per Lee via coordinator)
 
@@ -74,6 +78,10 @@ in this project has already been ruled on, usually for a reason that is not obvi
 ---
 
 ## Log (newest first)
+
+### 2026-11-27: scroll-cinema design and spike (canopy-scroll)
+
+Teardown of the trending scroll-cinematic prompts and a sub-agent brief template for forest data; three concepts (The Valley, The Province Fills In, One Tree's Clock); fact spine for the Nahmint River watershed (19,200 ha; 3,500 ha logged on the dated record since 1987; 4,500 ha of 250+ year forest; the two logging records overlap on 33% of the logged ground), cross-measured two ways within 0.05%. 135 frames rendered from real data through a paint-gated capture; Jen failed v4 with seven FAILs, all applied in v5, published privately. Evidence: research/scroll-cinema-2026-11/.
 
 ### 2026-11-11: release 7 (HEAVY) green; MEASURE releasing
 
