@@ -406,3 +406,26 @@ Android, and a pixel diff of frame 134 against live /map.
    because it needs no change to the beta's opening, it proves the engine on a page nobody
    depends on, and a valley page is the seed of the charter's watershed report card (goal 2),
    which is due during the beta anyway.
+
+## 6. The reference, read at last (2026-11-27, after Lee's yes via his duplicate)
+
+"The Last Boring Slide" (Lee's copy: https://claude.ai/artifact/KZWMLXyWDDnmRn8Q72N9pL) is not a
+scroll site. It is a 13-scene talk about AI progress built live in three.js on one full-window
+canvas, advanced by click or key. Each beat has a duration, a hold and a delay and plays on its
+own. What makes it dynamic: one physical metaphor per fact (a linear chart that flattens
+everything until the scale changes; a boat anchored on a rising sea; one agent becoming thirty
+thousand; dominoes each 1.5 times the last; a wall calendar with days sized by progress; a
+lantern's pool of light), a different visual world and a different entrance per scene (slam,
+tear, fold, portal, daybreak), very little on-screen text in very large type, and a page counter
+that runs a Fibonacci sequence up to infinity. Nothing from its code was copied into this repo.
+
+Consequence: its interaction model is the one the 2026-10-08 film ruling already describes ("each
+beat plays on its own and a scroll or swipe advances it"), so a film built this way needs no
+amendment; the section 4 amendment matters only if Lee still wants scroll-scrubbing.
+
+Proposed next spike, put to Lee and not started: one fact per scene, true to quantity. (1) One
+hectare at true scale. (2) 5.7 million: the hectare multiplies to more than Nova Scotia. (3) The
+calendar: 1950 to 2025 as 76 tiles sized by each year's logged hectares. (4) The Nahmint frames,
+played as a beat. (5) Two records: two sheets sliding together until the 33% overlap glows.
+(6) 0.3%: a thousand squares of forest, three stay green (Price, Holt and Daust). (7) The hand-over
+to the live map. Recommended first build: scenes 2, 3 and 5.

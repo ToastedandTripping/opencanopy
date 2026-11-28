@@ -56,12 +56,18 @@ in this project has already been ruled on, usually for a reason that is not obvi
 
 - **Scroll-cinema spike (canopy-scroll, 2026-11-27), waiting on Lee's phone:** pre-rendered frames of the Nahmint River watershed, 1945 to 2025, scrubbed by scroll, one sourced figure per beat. Private artifact https://claude.ai/artifact/EVgSMbn2jVNPCPREwjj2h8; design, fact spine, Jen review and amendment wording in research/scroll-cinema-2026-11/DESIGN.md (branch marvin/scroll-story, pushed, never for main). Nothing ships and the beta order is untouched until Lee rules on the amendment.
 
+- **Scroll-cinema production notes (canopy-scroll, 2026-11-27), for whoever builds it for real:** (1) MapLibre 5.21 switches terrain fog off below pitch 60 and only saturates it at the far plane; the spike patches its own vendored copy (spike/render/vendor/maplibre-gl.js), so production needs a supported mechanism or another far-field treatment. (2) The hand-over into /map is a full recolour until the Canopy z4-9 tile rebuild ships, and /map draws no watershed line. (3) The 2024 VRI composite has a straight-edged no-age gap north of the Nahmint (about 49.41 N, 613 no-age polygons against 11 of all other classes); worth a data check before any film paints it as land.
+
+- **Reference read (2026-11-27):** 'The Last Boring Slide' is a beat-paced three.js talk, not a scroll site; one metaphor per fact, a new world and entrance per scene, beats that play on their own. Its model matches the 2026-10-08 film ruling, so a film built that way needs no amendment. Full reading in research/scroll-cinema-2026-11/DESIGN.md section 6.
+
 ## Open questions awaiting Lee
 
 | Question | Why it matters | Raised |
 |---|---|---|
 | Amend the 2026-10-08 film ruling so a scroll may drive a camera only through frames rendered in advance and captured after every tile painted? (wording in research/scroll-cinema-2026-11/DESIGN.md section 4) | The ruling says 'scrolling never drives the camera' because a live camera outran tile loads; pre-rendered frames cannot outrun tiles, but the letter forbids them | 2026-11-27 |
 | After the phone check: does the Nahmint scroll film earn a place, and where (in the intro film, opening the scroll story, or a standalone valley page)? | Recommendation is a standalone valley page first, the seed of the watershed report card (charter goal 2) | 2026-11-27 |
+| Four taste calls on the Nahmint spike: may the two-records beat stay a sentence the picture cannot show, or earn its own red tint (palette amendment)? may no-age ground keep the land colour after the reveal? does the lit valley read as a place or a stage set? are the frames too soft beside the type (sharper costs about double the bytes)? | Jen could not settle these from a desk (her C1, C3, C6, C7, research/scroll-cinema-2026-11/review-jen.md) | 2026-11-27 |
+| Build scenes 2, 3 and 5 (5.7 million hectares as area, the 1950-2025 calendar, the two records) as the next spike, in the beat-paced style of the reference? | Lee found the scrubbed valley 'nowhere near as dynamic'; the reference's dynamism is one metaphor per fact, not scroll (DESIGN.md section 6) | 2026-11-27 |
 
 ### Resolved (2026-08-26, per Lee via coordinator)
 
