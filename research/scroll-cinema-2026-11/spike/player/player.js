@@ -15,7 +15,7 @@
   var PRE_SCROLL_CAP = 1450000;
   var RISE = 6;                 // frames over which the clock and the figures appear (Saul 1.4)
   var GREEN_FRAME = 97;         // the green figure appears from this frame (brief section 5)
-  var STILLS = [0, 35, 60, 116, 134]; // reduced motion (Saul 1.6)
+  var STILLS = [9, 29, 53, 74, 89, 106, 134]; // reduced motion: one still per beat at its midpoint (Saul 1.6, Jen C5)
   var TOP_GRAD_IN = 0.64, TOP_GRAD_FULL = 0.87; // K4 to K5 (Saul 1.3)
 
   var $ = function (id) { return document.getElementById(id); };
@@ -42,7 +42,7 @@
   // lo tier: even frames plus the last frame (the hand-over frame always exists)
   var nearestAvailable = function (i) { if (tier === 'hi' || i === N - 1) return i; return i - (i % 2); };
 
-  // ---- formatting: floor to the nearest 100, never round up; thin-space thousands ----
+  // ---- formatting: floor to the nearest 100, never round up; comma thousands, as the copy (Jen C4) ----
   function fmtHa(ha) {
     var v = Math.max(0, Math.floor((ha || 0) / 100) * 100);
     return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -100,15 +100,18 @@
   }
   function renderSources(beats, facts) {
     var list = $('sources-list');
+    // every fact the film rests on, in facts.json order, including ones moved off screen (Jen F7)
     var keys = factsUsed(beats);
+    Object.keys(facts || {}).forEach(function (k) { if (facts[k] && facts[k].label && keys.indexOf(k) < 0) keys.push(k); });
+    keys.sort(function (a, b) { var o = Object.keys(facts || {}); return o.indexOf(a) - o.indexOf(b); });
     keys.forEach(function (key) {
       var f = facts && facts[key];
       var dt = document.createElement('dt');
       var shown = f && f.shown ? f.shown : slotValues(key, beats, facts).join(', ');
-      dt.textContent = key + ': ' + (shown || '[missing]');
+      dt.textContent = ((f && f.label) || key) + ': ' + (shown || '[missing]');
       list.appendChild(dt);
       var dd1 = document.createElement('dd');
-      dd1.textContent = f && f.derivation ? f.derivation : '[missing] derivation';
+      dd1.textContent = f && (f.method || f.derivation) ? (f.method || f.derivation) : '[missing] method';
       list.appendChild(dd1);
       var dd2 = document.createElement('dd');
       if (f && f.source) { dd2.appendChild(document.createTextNode('Source: ')); linkify(dd2, String(f.source)); }
@@ -392,9 +395,9 @@
       var inst = document.createElement('div'); inst.className = 'instrument';
       var y = document.createElement('div'); y.className = 'year' + (c.yearOpacity > 0 ? '' : ' off'); y.textContent = c.year; inst.appendChild(y);
       var fr = document.createElement('div'); fr.className = 'figure figure-red' + (c.redOpacity > 0 ? '' : ' off');
-      fr.innerHTML = '<div class="num"></div><div class="label">Logged, dated record, ha</div>'; fr.firstChild.textContent = c.red; inst.appendChild(fr);
+      fr.innerHTML = '<div class="num"></div><div class="label">Logged, hectares</div>'; fr.firstChild.textContent = c.red; inst.appendChild(fr);
       var fg = document.createElement('div'); fg.className = 'figure figure-green' + (c.greenOpacity > 0 ? '' : ' off');
-      fg.innerHTML = '<div class="num"></div><div class="label">250 years or older, today, ha</div>'; fg.firstChild.textContent = c.green; inst.appendChild(fg);
+      fg.innerHTML = '<div class="num"></div><div class="label">250 years or older today, hectares</div>'; fg.firstChild.textContent = c.green; inst.appendChild(fg);
       fig.appendChild(inst);
       // the beat whose span holds this frame's progress (the later one wins where cues overlap)
       var text = '';

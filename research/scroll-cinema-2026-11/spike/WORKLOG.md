@@ -142,3 +142,12 @@ Deviations and report items: the two spike-local MapLibre patches (pitch gate de
 - 2026-11-27T23:46:41.830Z WebGL renderer: {"vendor":"Google Inc. (Google)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","maplibre":"5.21.0","exaggeration":1,"fog":{"groundBlend":0,"horizonBlend":0.8,"opacityRamp":[20,40],"gain":4.5}} (launch args: []; out/frames; frames 0..134)
   (software rasteriser: acceptable for pre-rendering, logged as such)
 - 2026-11-27T23:52:55.442Z capture OK (out/frames, exaggeration 1.0): 135 frames, total 415564 ms, mean wait 2475 ms, max 5709 ms, map errors 0.
+- 2026-11-28T00:43:09.074Z capture load gate: 1-min load 2.58, under 8, starting.
+- 2026-11-28T00:43:33.532Z GPU flags --use-angle=gl --enable-gpu --ignore-gpu-blocklist raised during warm-up: ["pageerror: Could not compile fragment shader: "]; renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver). Relaunching with default flags.
+- 2026-11-28T00:43:52.548Z warm-up errors on the capture browser: ["pageerror: Could not compile fragment shader: "]
+- 2026-11-28T00:43:52.549Z WebGL renderer: {"vendor":"Google Inc. (Google)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","maplibre":"5.21.0","exaggeration":1,"fog":{"groundBlend":0,"horizonBlend":0.8,"opacityRamp":[20,40],"gain":4.5}} (launch args: []; out/v5test; frames 60,120,134)
+  (software rasteriser: acceptable for pre-rendering, logged as such)
+- 2026-11-28T00:44:02.672Z capture OK (out/v5test, exaggeration 1.0): 3 frames, total 53444 ms, mean wait 2922 ms, max 5592 ms, map errors 0.
+- 2026-11-28T00:46:11.826Z capture load gate: 1-min load 1.93, under 8, starting.
+- 2026-11-28T00:46:30.789Z WebGL renderer: {"vendor":"Google Inc. (Google)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","maplibre":"5.21.0","exaggeration":1,"fog":{"groundBlend":0,"horizonBlend":0.8,"opacityRamp":[20,40],"gain":4.5}} (launch args: ["--use-angle=gl","--enable-gpu","--ignore-gpu-blocklist"]; out/frames; frames 0..134)
+  (software rasteriser: acceptable for pre-rendering, logged as such)

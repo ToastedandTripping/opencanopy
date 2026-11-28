@@ -104,10 +104,16 @@
           'hillshade-exaggeration': 0.3,
       } },
       { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': '#111114', 'fill-opacity': 1, 'fill-antialias': true } },
-      { id: 'watershed', type: 'line', source: 'boundary', layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#ededed', 'line-opacity': 0.35, 'line-width': 1 } },
+      // Jen F3: the outer polygon takes the same composite as the 40 stacked rings at every mask
+      // value, so no dark arc appears where they meet mid-fade.
       { id: 'mask', type: 'fill', source: 'mask',
-        paint: { 'fill-color': '#0a0a0c', 'fill-opacity': ['*', ['get', 'a'], ['global-state', 'mask']], 'fill-antialias': false } },
+        paint: { 'fill-color': '#0a0a0c', 'fill-antialias': false,
+          'fill-opacity': ['case', ['==', ['get', 'k'], -1],
+            ['-', 1, ['^', ['-', 1, ['*', 0.07, ['global-state', 'mask']]], 40]],
+            ['*', ['get', 'a'], ['global-state', 'mask']]] } },
+      // Jen F1/F5: the line the figures count stays visible above the mask, to the last frame.
+      { id: 'watershed', type: 'line', source: 'boundary', layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ededed', 'line-opacity': 0.7, 'line-width': 1.5 } },
     ],
   };
   if (q.get('debugExtent') === '1') style.layers.push({ id: 'extent', type: 'line', source: 'extent', paint: { 'line-color': '#ffd400', 'line-width': 1.5 } });

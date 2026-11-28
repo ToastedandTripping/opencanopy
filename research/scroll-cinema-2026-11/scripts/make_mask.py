@@ -38,7 +38,7 @@ ext = transform(to_alb, box(*a.extent))
 ell = scale(c.buffer(1000.0, 128), xfact=a.ax_km, yfact=a.ay_km, origin=c)
 assert ext.contains(ell), 'lit ellipse must sit inside the data extent'
 world = transform(to_alb, box(-140, 40, -110, 60))
-feats = [{'type': 'Feature', 'properties': {'k': -1, 'a': 1.0}, 'geometry': mapping(transform(to_geo, world.difference(ell)))}]
+feats = [{'type': 'Feature', 'properties': {'k': -1, 'a': 1.0}, 'geometry': mapping(transform(to_geo, world.difference(ell.buffer(-50, 128))))}]  # overlaps ring 1 by 50 m (Jen N1)
 step = a.falloff_km * 1000.0 / a.rings
 for k in range(1, a.rings + 1):
     inner = ell.buffer(-k * step, 128)
@@ -46,7 +46,7 @@ for k in range(1, a.rings + 1):
     feats.append({'type': 'Feature', 'properties': {'k': k, 'a': a.alpha}, 'geometry': mapping(transform(to_geo, ring))})
 if a.dim_boundary:
     from shapely.geometry import shape
-    wsd = transform(to_alb, shape(json.load(open(a.dim_boundary))['features'][0]['geometry'])).buffer(300)
+    wsd = transform(to_alb, shape(json.load(open(a.dim_boundary))['features'][0]['geometry'])).buffer(0)  # dim starts hard at the line the figures count (Jen F1)
     al = 1 - (1 - a.dim) ** (1 / a.dim_rings)
     dstep = a.dim_falloff_km * 1000.0 / a.dim_rings
     for k in range(1, a.dim_rings + 1):
