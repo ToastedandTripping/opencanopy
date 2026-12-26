@@ -260,8 +260,7 @@ describe("Check 12: Popup property references", () => {
    * Source of PRIORITY_KEYS: src/lib/map/popup-keys.ts — the SAME list
    * MapPopup renders from (a hand-copy here drifted silently before 2026-09).
    * The WFS-side set is parsed from the proxy's PROPERTY_WHITELIST rather
-   * than hand-listed; the only hand-list left is for layers the proxy does
-   * not whitelist at all (their WFS properties pass through unfiltered).
+   * than hand-listed. A layer with no whitelist entry returns no properties.
    */
   // Every property the proxy can return for any layer: parsed from the
   // PROPERTY_WHITELIST literal in wfs-proxy.ts (Deno, not importable here).
@@ -281,15 +280,6 @@ describe("Check 12: Popup property references", () => {
     [...whitelistBlock.matchAll(/^\s{2}"?([a-z0-9-]+)"?:/gm)].map((m) => m[1])
   );
 
-  // Layers with NO whitelist entry return every upstream property. Popup keys
-  // that only exist there cannot be derived from anything in the repo, so
-  // they are listed by hand — and the test below checks that each such layer
-  // really has no whitelist (if one is added, this list must be revisited).
-  const PASS_THROUGH_LAYER_KEYS: Record<string, string[]> = {
-    parks: ["PROTECTED_LANDS_NAME", "PARK_CLASS"],
-    conservancies: ["CONSERVANCY_AREA_NAME"],
-  };
-
   const allSchemaProperties = new Set<string>();
   for (const props of Object.values(LAYER_PROPERTY_SCHEMAS)) {
     for (const p of props) allSchemaProperties.add(p);
@@ -301,26 +291,15 @@ describe("Check 12: Popup property references", () => {
     expect(PROXY_WHITELISTED_LAYERS.has("forest-age")).toBe(true);
   });
 
-  it("pass-through layers really have no proxy whitelist entry", () => {
-    for (const layerId of Object.keys(PASS_THROUGH_LAYER_KEYS)) {
-      expect(
-        PROXY_WHITELISTED_LAYERS.has(layerId),
-        `layer "${layerId}" now has a PROPERTY_WHITELIST entry — move its popup keys out of PASS_THROUGH_LAYER_KEYS`
-      ).toBe(false);
-    }
-  });
-
-  it("every popup PRIORITY_KEY is a tile schema property, a proxy-whitelisted property, or a documented pass-through key", () => {
-    const passThrough = new Set(Object.values(PASS_THROUGH_LAYER_KEYS).flat());
+  it("every popup PRIORITY_KEY is a tile schema property or a proxy-whitelisted property", () => {
     const unmatched = POPUP_PRIORITY_KEYS.filter(
       (key) =>
         !allSchemaProperties.has(key) &&
-        !PROXY_WHITELISTED_PROPERTIES.has(key) &&
-        !passThrough.has(key)
+        !PROXY_WHITELISTED_PROPERTIES.has(key)
     );
     expect(
       unmatched,
-      `MapPopup PRIORITY_KEYS reference properties no tile schema, proxy whitelist, or pass-through layer provides:\n` +
+      `MapPopup PRIORITY_KEYS reference properties no tile schema or proxy whitelist provides:\n` +
         unmatched.join("\n") +
         "\nThese keys will never render meaningful data."
     ).toHaveLength(0);

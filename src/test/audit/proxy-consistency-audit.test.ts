@@ -181,6 +181,22 @@ function extractGetReferences(expr: unknown): string[] {
   return refs;
 }
 
+// ── Not served ────────────────────────────────────────────────────────────────
+//
+// The proxy answers anyone who calls it, so these are left out on purpose. Keyed by
+// layer id, with the dataset, so a renamed entry cannot bring one back.
+// What the proxy actually returns is tested in wfs-proxy-handler.test.ts.
+
+const NOT_SERVED: Record<string, string> = {
+  "planned-cutblocks": "WHSE_FOREST_TENURE.FOM_CUTBLOCK_SP",
+  "forestry-roads": "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW",
+  "tap-priority": "WHSE_FOREST_VEGETATION.OGSR_PRIORITY_DEF_AREA_CUR_SP",
+  "operating-territories": "WHSE_FOREST_TENURE.FSP_FDU_POLY_SPG",
+  "mining-claims": "WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW",
+  // Same dataset as "cutblocks", which stays.
+  "tenure-cutblocks": "",
+};
+
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("Check 8: WFS Proxy ↔ Registry Consistency", () => {
@@ -209,8 +225,19 @@ describe("Check 8: WFS Proxy ↔ Registry Consistency", () => {
     expect(propertyWhitelist.size).toBeGreaterThan(0);
   });
 
+  describe("datasets left out on purpose stay out", () => {
+    for (const [id, typeName] of Object.entries(NOT_SERVED)) {
+      it(`"${id}" is not in the proxy`, () => {
+        expect(layerConfig.has(id)).toBe(false);
+        if (typeName) expect(proxySource).not.toContain(typeName);
+      });
+    }
+  });
+
   describe("every WFS registry layer has a LAYER_CONFIG entry", () => {
-    const wfsLayers = LAYER_REGISTRY.filter((l) => l.source.type === "wfs");
+    const wfsLayers = LAYER_REGISTRY.filter(
+      (l) => l.source.type === "wfs" && !(l.id in NOT_SERVED)
+    );
 
     for (const layer of wfsLayers) {
       it(`layer "${layer.id}" has a LAYER_CONFIG entry`, () => {
@@ -335,8 +362,6 @@ describe("Check 8: WFS Proxy ↔ Registry Consistency", () => {
 
     const sanctionedOrphans = new Set([
       "watershed-boundaries",
-      "operating-territories",
-      "planned-cutblocks",
     ]);
 
     const unsanctioned = orphans.filter((id) => !sanctionedOrphans.has(id));

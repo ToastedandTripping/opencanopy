@@ -22,6 +22,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES, INITIAL_VIEW_STATE, TERRAIN_SOURCE } from "@/lib/mapConfig";
 import { useGlobalStateYear } from "@/hooks/useGlobalStateYear";
 import { onStyleReady } from "@/lib/map/style-ready";
+import { DATA_LICENCE_HTML } from "@/lib/site-links";
 import { LAYER_REGISTRY_AVAILABLE, getLayer } from "@/lib/layers";
 import { initPMTiles } from "@/lib/layers/pmtiles-source";
 import { DataLayer } from "./DataLayer";
@@ -58,6 +59,9 @@ interface CanopyMapProps {
   /** Override cursor style (e.g. "pointer" for watershed selection mode) */
   cursor?: string;
 }
+
+/** Module scope: a new object each render would rebuild the control. */
+const ATTRIBUTION = { compact: true, customAttribution: DATA_LICENCE_HTML };
 
 interface PopupInfo {
   longitude: number;
@@ -222,6 +226,7 @@ const CanopyMap = forwardRef<MapRef, CanopyMapProps>(function CanopyMap(
         onClick={onClick}
         interactiveLayerIds={interactiveLayerIds}
         cursor={cursor}
+        attributionControl={ATTRIBUTION}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         maxPitch={70}
         minZoom={4}

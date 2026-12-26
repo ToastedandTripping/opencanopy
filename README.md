@@ -21,6 +21,8 @@ All data is freely available from BC government sources:
 - [BC Conservation Data Centre](https://catalogue.data.gov.bc.ca/dataset/cdc-species-and-ecosystems-at-risk-publicly-available-occurrences)
 - [BC Parks and Protected Areas](https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas)
 
+Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc).
+
 ## Getting Started
 
 ### Prerequisites

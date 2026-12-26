@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DataLicence } from "@/components/ui/DataLicence";
 
 export const metadata: Metadata = {
   title: "Privacy | OpenCanopy",
@@ -67,6 +68,9 @@ export default function PrivacyPage() {
               including the BC Data Catalogue, the BC Freshwater Atlas, and the
               Vegetation Resources Inventory. OpenCanopy displays this data as
               an independent research tool.
+            </p>
+            <p className="mt-3 text-zinc-400">
+              <DataLicence />
             </p>
             <p className="mt-3 text-zinc-400">
               OpenCanopy is not affiliated with or endorsed by the Province of

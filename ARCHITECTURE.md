@@ -35,10 +35,11 @@ re-enabled by adding their id to the public set.
 
 The proxy keeps a mirrored per-layer config (`LAYER_CONFIG` in
 `netlify/edge-functions/wfs-proxy.ts`); `proxy-consistency-audit` guards the
-mirror against drift. Three proxy entries have no registry counterpart
-(`watershed-boundaries` for watershed selection, `operating-territories` and
-`planned-cutblocks` for future layers) — the audit documents these as
-informational orphans.
+mirror against drift. One proxy entry has no registry counterpart
+(`watershed-boundaries`, for watershed selection). The proxy answers anyone who
+calls it, so an entry there is published: some datasets are left out on purpose
+(the audit's `NOT_SERVED` list), and every reply carries only the properties its
+layer lists in `PROPERTY_WHITELIST`. A layer with no list returns none.
 
 URL single source of truth: `src/lib/r2-config.ts` (R2 origin, raster URL
 template). Never inline an R2 URL elsewhere.

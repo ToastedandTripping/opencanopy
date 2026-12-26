@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Dec 26: a late PMTiles header no longer leaves /map's vector layers blank until reload. Releasing. Next on the map: search, shared links, Back, and what a link gives away about where you are."
+current: "Dec 26: the open licence is credited wherever its data is shown, and the data address returns only listed properties. Releasing. Next on the map: search, shared links, Back, and what a link gives away about where you are."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-12-26
+    item: "Late tile header RELEASED (release 9: sha=3a5006be59607dac0411270e3a13968a63f21d45 deploy=6b3028fc099c1506f35175a4 data_version=none). A PMTiles header that arrives after 15 s no longer leaves /map's vector layers blank until reload: the layers appear and the notice clears. Seen failing on the previous deploy and passing on this one, with the header held on purpose."
   - date: 2026-11-11
     item: "MEASURE RELEASED (release 8: sha=45c2109cad616506b35bccd19f560f1344cc6c0b deploy=6af4342381959ddb11b9ba33 data_version=none guards=green). Logged hectares since 1950 is the dissolved union of dated FTEN cutblocks under a cap on max(recorded, drawn): 5,731,775 ha, two independent methods agreeing to under 0.001 ha. The hero and the logging chapter say 5.7 million (were 5.8 and nearly 6). Evidence research/measure-2026-11/crosscheck.json."
   - date: 2026-11-11

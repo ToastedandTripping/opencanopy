@@ -76,6 +76,8 @@ interface WFSLayerConfig {
   propertyNames?: string[];
 }
 
+// This address answers anyone, so an entry here is published. What is deliberately not
+// served is listed, and tested, in src/test/audit/proxy-consistency-audit.test.ts (Check 8).
 const LAYER_CONFIG: Record<string, WFSLayerConfig> = {
   "forest-age": {
     url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_VEGETATION.VEG_COMP_LYR_R1_POLY/ows",
@@ -116,18 +118,6 @@ const LAYER_CONFIG: Record<string, WFSLayerConfig> = {
     typeName: "pub:WHSE_BASEMAPPING.FWA_WATERSHED_GROUPS_POLY",
     propertyNames: ["WATERSHED_GROUP_NAME", "WATERSHED_GROUP_CODE", "AREA_HA", "FEATURE_AREA_SQM"],
   },
-  "tenure-cutblocks": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW/ows",
-    typeName: "pub:WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW",
-  },
-  "operating-territories": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_TENURE.FSP_FDU_POLY_SPG/ows",
-    typeName: "pub:WHSE_FOREST_TENURE.FSP_FDU_POLY_SPG",
-  },
-  "planned-cutblocks": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_TENURE.FOM_CUTBLOCK_SP/ows",
-    typeName: "pub:WHSE_FOREST_TENURE.FOM_CUTBLOCK_SP",
-  },
   "logging-risk": {
     url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_VEGETATION.VEG_COMP_LYR_R1_POLY/ows",
     typeName: "pub:WHSE_FOREST_VEGETATION.VEG_COMP_LYR_R1_POLY",
@@ -153,18 +143,6 @@ const LAYER_CONFIG: Record<string, WFSLayerConfig> = {
   "community-watersheds": {
     url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_WATER_MANAGEMENT.WLS_COMMUNITY_WS_PUB_SVW/ows",
     typeName: "pub:WHSE_WATER_MANAGEMENT.WLS_COMMUNITY_WS_PUB_SVW",
-  },
-  "mining-claims": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows",
-    typeName: "pub:WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW",
-  },
-  "forestry-roads": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW/ows",
-    typeName: "pub:WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW",
-  },
-  "tap-priority": {
-    url: "https://openmaps.gov.bc.ca/geo/pub/WHSE_FOREST_VEGETATION.OGSR_PRIORITY_DEF_AREA_CUR_SP/ows",
-    typeName: "pub:WHSE_FOREST_VEGETATION.OGSR_PRIORITY_DEF_AREA_CUR_SP",
   },
 };
 
@@ -347,12 +325,18 @@ function riskScoreFromClass(cls: ForestClass | null): number {
 }
 
 // ── Property whitelists per layer ────────────────────────────────
-// Strip unused properties to reduce payload (40-60% savings for VRI data).
-// Layers not listed here keep all properties (they have few to begin with).
+// What a reply may carry, layer by layer. A layer with no list returns no properties.
+// It also cuts the VRI payload by 40-60%.
 const PROPERTY_WHITELIST: Record<string, string[]> = {
   "forest-age": [
     "class", "PROJ_AGE_1", "SPECIES_CD_1", "PROJ_HEIGHT_1",
     "POLYGON_AREA", "BEC_ZONE_CODE", "HARVEST_DATE", "OBJECTID", "FEATURE_ID",
+  ],
+  parks: ["PROTECTED_LANDS_NAME", "PROTECTED_LANDS_DESIGNATION", "PARK_CLASS"],
+  conservancies: ["CONSERVANCY_AREA_NAME"],
+  "fish-streams": ["GNIS_NAME", "STREAM_ORDER"],
+  "watershed-boundaries": [
+    "WATERSHED_GROUP_NAME", "WATERSHED_GROUP_CODE", "AREA_HA", "FEATURE_AREA_SQM",
   ],
   cutblocks: ["company_id", "DISTURBANCE_START_DATE", "PLANNED_GROSS_BLOCK_AREA"],
   "species-at-risk": [
@@ -366,33 +350,28 @@ const PROPERTY_WHITELIST: Record<string, string[]> = {
     "class", "risk", "PROJ_AGE_1", "SPECIES_CD_1", "PROJ_HEIGHT_1",
     "POLYGON_AREA", "BEC_ZONE_CODE", "HARVEST_DATE", "OBJECTID", "FEATURE_ID",
   ],
-  "tenure-cutblocks": [
-    "company_id", "CLIENT_NAME", "CLIENT_NUMBER", "OPENING_ID",
-    "DISTURBANCE_START_DATE", "DISTURBANCE_END_DATE",
-    "PLANNED_GROSS_BLOCK_AREA", "BLOCK_STATUS_CODE",
-  ],
-  "operating-territories": [
-    "company_id", "CLIENT_NAME1", "CLIENT_NUMBER1", "PLAN_NAME", "FDU_NAME", "LICENCE1",
-  ],
-  "planned-cutblocks": [
-    "FSP_HOLDER_NAME", "OPENING_ID", "BLOCK_ID", "CUTTING_PERMIT_ID",
-  ],
   "fire-history": ["FIRE_YEAR", "FIRE_SIZE_HECTARES", "FIRE_CAUSE", "FIRE_NUMBER"],
   "ogma": ["OGMA_TYPE", "OGMA_PRIMARY_REASON_FOR_ESTABLISH", "OGMA_PROVID", "LANDSCAPE_UNIT_NAME"],
   "wildlife-habitat-areas": ["COMMON_SPECIES_NAME", "SCIENTIFIC_SPECIES_NAME", "HABITAT_AREA_ID", "APPROVAL_DATE", "TIMBER_HARVEST_CODE"],
   "ungulate-winter-range": ["SPECIES_1", "SPECIES_2", "UWR_TAG", "UWR_NUMBER", "APPROVAL_DATE"],
   "community-watersheds": ["CW_NAME", "CW_CODE", "AREA_HA"],
-  "mining-claims": ["TENURE_TYPE_DESCRIPTION", "CLAIM_NAME", "OWNER_NAME", "TENURE_STATUS", "TENURE_AREA_IN_HECTARE"],
-  "forestry-roads": ["ROAD_SECTION_NAME", "CLIENT_NAME", "FILE_TYPE_CODE", "ROAD_CLASS"],
-  "tap-priority": [
-    "CURRENT_PRIORITY_DEFERRAL_ID", "TAP_CLASSIFICATION_LABEL",
-    "LANDSCAPE_UNIT_NAME", "ANCIENT_FOREST_IND", "PRIORITY_BIG_TREED_OG_IND",
-    "REMNANT_OLD_ECOSYS_IND", "BGC_LABEL", "FIELD_VERIFIED_IND",
-    "REGION_NAME", "DISTRICT_NAME", "FEATURE_AREA_SQM",
-  ],
 };
 
-// ── Company normalization (tenure-cutblocks) ──────────────────
+/**
+ * Keep only the properties a layer lists above. A layer with no list returns none: what
+ * leaves this proxy is what somebody chose to publish, on every kind of request.
+ */
+function keepListedProperties(layerId: string, properties: unknown): Record<string, unknown> {
+  const listed = Object.hasOwn(PROPERTY_WHITELIST, layerId) ? PROPERTY_WHITELIST[layerId] : [];
+  const source = (properties ?? {}) as Record<string, unknown>;
+  const kept: Record<string, unknown> = {};
+  for (const key of listed) {
+    if (Object.hasOwn(source, key)) kept[key] = source[key];
+  }
+  return kept;
+}
+
+// ── Company normalization (cutblocks) ──────────────────
 // Maps CLIENT_NUMBER -> company_id slug. Hand-mirrored from
 // src/data/companies.ts (Deno cannot import @/ paths); Check 10 in
 // src/test/audit/proxy-consistency-audit.test.ts fails on drift.
@@ -585,7 +564,7 @@ export default async function handler(request: Request): Promise<Response> {
 
   const { allowed, retryAfter } = checkRateLimit(clientIp);
   if (!allowed) {
-    console.warn(`WFS proxy: rate limit exceeded for IP ${clientIp}`);
+    console.warn("WFS proxy: rate limit exceeded");
     return rateLimitResponse(retryAfter, request);
   }
 
@@ -605,7 +584,7 @@ export default async function handler(request: Request): Promise<Response> {
     return errorResponse("Missing required parameter: layer", 400, request);
   }
 
-  const config = LAYER_CONFIG[layerId];
+  const config = Object.hasOwn(LAYER_CONFIG, layerId) ? LAYER_CONFIG[layerId] : undefined;
   if (!config) {
     return errorResponse(`Unknown layer: ${layerId}`, 400, request);
   }
@@ -614,6 +593,10 @@ export default async function handler(request: Request): Promise<Response> {
   const isPointQuery = !!pointParam;
 
   if (isPointQuery) {
+    if (layerId !== "watershed-boundaries") {
+      return errorResponse("Point queries are for watershed-boundaries only", 400, request);
+    }
+
     const pointParts = pointParam.split(",").map(Number);
     if (pointParts.length !== 2 || pointParts.some(isNaN)) {
       return errorResponse("Invalid point format. Expected: lng,lat", 400, request);
@@ -652,7 +635,12 @@ export default async function handler(request: Request): Promise<Response> {
       }
 
       // No simplification for point queries -- we need accurate boundaries
-      return new Response(JSON.stringify(geojson), {
+      const features = (geojson.features ?? []).map((feature) => ({
+        type: "Feature",
+        geometry: feature.geometry,
+        properties: keepListedProperties(layerId, feature.properties),
+      }));
+      return new Response(JSON.stringify({ type: "FeatureCollection", features }), {
         status: 200,
         headers: corsHeaders(request),
       });
@@ -729,31 +717,15 @@ export default async function handler(request: Request): Promise<Response> {
         }
       }
 
-      // Tenure-cutblocks: resolve company from CLIENT_NUMBER
-      if (layerId === "tenure-cutblocks" || layerId === "cutblocks") {
+      // Cutblocks: resolve company from CLIENT_NUMBER
+      if (layerId === "cutblocks") {
         const props = feature.properties as Record<string, unknown>;
         const cn = String(props.CLIENT_NUMBER ?? "").padStart(8, "0");
         props.company_id = COMPANY_MAP[cn] ?? "other";
       }
 
-      // Operating territories: resolve company from CLIENT_NUMBER1
-      if (layerId === "operating-territories") {
-        const props = feature.properties as Record<string, unknown>;
-        const cn = String(props.CLIENT_NUMBER1 ?? "").padStart(8, "0");
-        props.company_id = COMPANY_MAP[cn] ?? "other";
-      }
-
-      // Strip properties to whitelist (reduces payload 40-60% for VRI)
-      const whitelist = PROPERTY_WHITELIST[layerId];
-      if (whitelist && feature.properties) {
-        const stripped: Record<string, unknown> = {};
-        for (const key of whitelist) {
-          if (key in feature.properties) {
-            stripped[key] = (feature.properties as Record<string, unknown>)[key];
-          }
-        }
-        feature.properties = stripped;
-      }
+      // Strip to the listed properties (also cuts the VRI payload by 40-60%)
+      feature.properties = keepListedProperties(layerId, feature.properties);
 
       // Simplify geometry
       feature.geometry = simplifyGeometry(
