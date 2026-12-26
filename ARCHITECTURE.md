@@ -64,7 +64,10 @@ raster overview │ PMTiles vector    │ PMTiles overzoom
   style and then the archive header, so visibility and filters are applied by
   `applyVisibility` / `applyFilters`, which the reactive effects call and
   which `addLayersToMap` calls again through a latest-ref once the layers
-  exist (a toggle made during the wait is not lost). It is a ref, not
+  exist (a toggle made during the wait is not lost). The wait for the header
+  has no deadline: at 15 s `PmtilesLayers` reports the error and keeps
+  listening, so a late header still adds the layers. A header that fails
+  outright is not retried. The latest-ref is a plain ref, not
   `useEffectEvent`: in react-dom 19.2.4 an effect event inside `memo()`
   without a comparator, or inside `forwardRef`, keeps its mount-time props.
   The component's `eslint-disable` lines switch off the React Compiler rules
@@ -113,11 +116,19 @@ mounts the public set, `LAYER_REGISTRY_AVAILABLE`, once; the P1a memo
 redesign), so the unmount cleanup that clears status never runs in practice.
 A tile-backed layer's status is therefore derived at DataLayer level from
 (visible, PMTiles failed): hidden clears it, visible and failed sets
-`error`, and there is no else branch, so WFS-written statuses survive. All
-six layers share one PMTiles source, so one header timeout fails all six,
-but only visible ones report it. `clearLayerStatus` also cancels that id's
-pending 250 ms debounced write, so a clear cannot be overtaken by an error
-queued just before it. Not covered: a WFS-only layer's fetch still in flight
+`error`, and the one move from failed back to not failed (a late header
+added the layers) clears it. Nothing else clears a visible layer, so
+WFS-written statuses survive. That recovery clear belongs to the status
+effect, not to the `onRecovered` callback: a clear made from the callback can
+run before React commits the failure's effect, and the stale effect would
+then queue the error over a drawing layer. All six layers share one PMTiles
+source, so one header timeout fails all six, but only visible ones report
+it, and one late header recovers all six. An `addLayer` that throws keeps
+the error. One that MapLibre refuses with an `error` event and no throw (a
+validation failure, a duplicate id, a missing `before` layer) is not
+caught here, and the notice clears. `clearLayerStatus` also cancels that id's pending 250 ms debounced
+write, so a clear cannot be overtaken by an error queued just before it.
+Not covered: a WFS-only layer's fetch still in flight
 when it is hidden writes its status afterwards (no WFS-only layer is on
 /map; ROADMAP Parking Lot).
 

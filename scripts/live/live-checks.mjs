@@ -11,16 +11,17 @@
  *   node scripts/live/live-checks.mjs interact   <baseUrl> <out.json>
  *   node scripts/live/live-checks.mjs story      <baseUrl> <out.json>
  *   node scripts/live/live-checks.mjs deeplink   <baseUrl> <out.json>
+ *   node scripts/live/live-checks.mjs late-header <baseUrl> <out.json>
  *
  * console:    load /map, wait 30 s; record console.error and pageerror only, normalised
  *             (query strings, hex ids and numbers stripped) and de-duplicated.
  * attach:     open /map#layers=cutblocks and never touch it; for 60 s poll the map (found through
  *             the React fiber, as e2e/monitoring/live-health.spec.ts does) for the PMTiles source,
  *             the cutblocks fill layer and getGlobalState().currentYear. Pass = all three present.
- * visibility: as attach, but every request for the PMTiles archive is held 6 s, so the hash restore
- *             toggles the layer on while PmtilesLayers is still waiting (the R1-05 race, made
- *             deterministic). Then nudge one repaint (so a load-gated build can attach at all) and
- *             read the fill layer's effective layout visibility.
+ * visibility: open /map with the first request for the PMTiles archive (the header) held 10 s, and
+ *             toggle the layer from the layer panel while PmtilesLayers is still waiting (the R1-05
+ *             race, made deterministic). Then nudge one repaint (so a load-gated build can attach at
+ *             all) and read the fill layer's effective layout visibility.
  * year:       hold every archive request 1.5 s, open the timeline, step the slider five times, and
  *             compare getGlobalState().currentYear with the slider after each step.
  *
@@ -33,8 +34,17 @@
  *             window twice. Pass = no pageerror, no error screen, map still mounted.
  * deeplink:   /map#lat=49.3&lng=-123.1&z=10, then one click on the layer-panel toggle (the render
  *             that runs the deep-link flyTo). Pass = no pageerror; whether it landed is recorded.
+ * late-header: open /map#layers=cutblocks with the first archive request (the header) held 20 s, past
+ *             PmtilesLayers' 15 s timeout. After release, poll every 2 s for up to 60 s for the
+ *             source's tile list, wait 5 s, read the cutblocks fill layer. The run counts only if
+ *             the header was held 20 s, the timeout's console warning was seen and the tile list is
+ *             there at the end. Counted: pass = fill visible and the legend row's error border not
+ *             still showing at the end. Not counted: pass = null (no verdict; repeat at host load
+ *             under 8, up to three runs). The border is recorded before release and at the end; an
+ *             unreadable legend (null) does not decide the verdict.
  * Every result records instrumentSha256. An edit to a mode's code voids that mode's earlier
- * baselines (not other modes': console, attach, visibility and year are unchanged since release 4).
+ * baselines, not other modes'. Since release 4 (4de59d7), console and attach are unchanged in code;
+ * visibility changed in ff9bc25 (header-only hold) and year in dc48115 (timeline opened by keyboard).
  *
  * The comparison rules (two baseline runs, two candidate runs) live in the plan; this only measures.
  */
@@ -44,7 +54,7 @@ import { createHash } from "node:crypto";
 
 const [mode, baseUrl, outPath, layerArg] = process.argv.slice(2);
 if (!mode || !baseUrl || !outPath) {
-  console.error("usage: live-checks.mjs <console|attach|visibility|year|interact|story|deeplink> <baseUrl> <out.json> [layerId]");
+  console.error("usage: live-checks.mjs <console|attach|visibility|year|interact|story|deeplink|late-header> <baseUrl> <out.json> [layerId]");
   process.exit(2);
 }
 const base = baseUrl.replace(/\/$/, "");
@@ -126,7 +136,7 @@ try {
     result.pass = !!(last.source && last.fill !== "absent" && last.currentYear != null);
   } else if (mode === "visibility") {
     // Toggle the layer from the layer panel after mount but before its tile layers exist: the
-    // archive is held 15 s, and the toggle lands at ~8 s. A load-gated build cannot add layers
+    // header is held 10 s and the toggle lands while it is held. A load-gated build cannot add layers
     // until a frame renders, so one repaint is nudged at 25 s to let it attach at all; the check
     // then compares the fill layer's effective visibility with the switch's state.
     const label = layerArg ?? "Cutblocks";
@@ -141,8 +151,7 @@ try {
       held += 1;
       // The toggle is made while this first request is held, so it lands after PmtilesLayers has
       // registered the source and before its layers can exist. 10 s, under PmtilesLayers' 15 s
-      // header timeout: holding 15 s trips that timeout and (by design, no retry) the layer never
-      // attaches on any build.
+      // header timeout: this check is about an on-time header (late-header covers the other case).
       if (held === 1) {
         headerRequested();
         await new Promise((r) => setTimeout(r, 10_000));
@@ -341,12 +350,72 @@ try {
     // resize, no error screen, map still mounted.
     result.reachedJumpTo = (end.jumps ?? 0) > 0;
     result.pass = pageErrors.length === 0 && !end.errorScreen && end.mapMounted && result.resized === true;
+  } else if (mode === "late-header") {
+    // A header that arrives after PmtilesLayers' 15 s timeout.
+    // Only the first archive request is
+    // held. The warning text before and after the fix both match TIMEOUT_WARNING.
+    const HOLD_MS = 20_000;
+    const TIMEOUT_WARNING = /PMTiles source for cutblocks\b/;
+    const warnings = [];
+    page.on("console", (m) => {
+      if (m.type() === "warning" && TIMEOUT_WARNING.test(m.text())) warnings.push(m.text());
+    });
+    const tilesPresent = () => page.evaluate(() => !!window.__ocMap?.()?.getSource("opencanopy")?.tiles);
+    // true: the legend's cutblocks row carries the error border; false: row without it;
+    // null: no such row on screen.
+    const legendError = () => page.evaluate(() => {
+      const rows = document.querySelectorAll('[role="region"][aria-label="Map legend"] > div > div');
+      const row = [...rows].find((r) => r.querySelector("button[aria-expanded]")?.textContent?.includes("Cutblocks"));
+      return row ? row.classList.contains("border-amber-400/40") : null;
+    });
+    let archiveRequests = 0;
+    let heldMs = 0;
+    let legendBeforeRelease = null;
+    let headerReleased;
+    const released = new Promise((r) => { headerReleased = r; });
+    await page.route(ARCHIVE, async (route) => {
+      archiveRequests += 1;
+      if (archiveRequests === 1) {
+        const heldFrom = Date.now();
+        // A little over HOLD_MS, so timer rounding cannot leave the measured hold short of it.
+        await new Promise((r) => setTimeout(r, HOLD_MS + 100));
+        // A failed legend read must not leave the header unreleased.
+        legendBeforeRelease = await legendError().catch(() => null);
+        heldMs = Date.now() - heldFrom;
+        headerReleased(true);
+      }
+      await route.continue();
+    });
+    await page.goto(`${base}/map#layers=cutblocks`, { waitUntil: "domcontentloaded" });
+    const wasReleased = await Promise.race([released, page.waitForTimeout(HOLD_MS + 60_000).then(() => false)]);
+    let tilesAfterS = null;
+    if (wasReleased) {
+      for (let i = 1; i <= 30 && tilesAfterS === null; i++) {
+        await page.waitForTimeout(2_000);
+        if (await tilesPresent()) tilesAfterS = i * 2;
+      }
+    }
+    await page.waitForTimeout(5_000);
+    result.state = await snapshot(page, "cutblocks");
+    result.tilesPresent = await tilesPresent();
+    result.tilesAfterS = tilesAfterS;
+    result.archiveRequests = archiveRequests;
+    result.heldMs = heldMs;
+    result.timeoutWarnings = warnings;
+    const legendAtEnd = await legendError();
+    result.legendError = { beforeRelease: legendBeforeRelease, atEnd: legendAtEnd };
+    // The release may say the notice was seen to clear only on present-then-absent.
+    result.noticeSeenToClear = legendBeforeRelease === true && legendAtEnd === false;
+    result.counted = heldMs >= HOLD_MS && warnings.length > 0 && result.tilesPresent;
+    // A notice still up over the layer is a failure too; an unreadable legend (null) does not decide.
+    result.pass = result.counted ? result.state.fill === "visible" && legendAtEnd !== true : null;
   } else {
     throw new Error(`unknown mode ${mode}`);
   }
 } catch (err) {
   result.error = String(err?.stack ?? err);
-  result.pass = false;
+  // A crashed late-header run does not count, so it is neither green nor red.
+  result.pass = mode === "late-header" ? null : false;
 } finally {
   result.finishedAt = new Date().toISOString();
   writeFileSync(outPath, JSON.stringify(result, null, 2));

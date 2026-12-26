@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Nov 11: MEASURE (plan .claude/plans/2026-11-measure-fix.md; critic r1 FAIL folded, r2 CONCERN; Razor PASS after one fix pass): logged hectares since 1950 is now the dissolved union of dated FTEN cutblocks under a cap on max(recorded, drawn), measured on the real checkpoint under heavy-run with two independent methods agreeing to under 0.001 ha: 5,731,775 ha (was 5,888,477 as an attribute sum); the hero and the logging chapter say 5.7 million (was 5.8 and nearly 6). Releasing; Lee's phone check owed after. Released Nov 10-11: releases 4-7 (DataLayer public path, react-map-gl 8.1.3, small routed fixes, HEAVY). Lee 2026-11-10: standing yes to release each item green through the gates."
+current: "Dec 26: a late PMTiles header no longer leaves /map's vector layers blank until reload. Releasing. Next on the map: search, shared links, Back, and what a link gives away about where you are."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-11-11
+    item: "MEASURE RELEASED (release 8: sha=45c2109cad616506b35bccd19f560f1344cc6c0b deploy=6af4342381959ddb11b9ba33 data_version=none guards=green). Logged hectares since 1950 is the dissolved union of dated FTEN cutblocks under a cap on max(recorded, drawn): 5,731,775 ha, two independent methods agreeing to under 0.001 ha. The hero and the logging chapter say 5.7 million (were 5.8 and nearly 6). Evidence research/measure-2026-11/crosscheck.json."
   - date: 2026-11-11
     item: "HEAVY, the heavy-build lock, RELEASED (release 7: sha=1dabd1eaff9129be274444619c87af30c5eec7d8 deploy=6af41ba4be5840b641e6bae3 data_version=none guards=green; plan .claude/plans/2026-11-heavy-run.md, critic r1+r2 FAIL folded, r3 CONCERN; Razor PASS after one fix pass). scripts/heavy-run.mjs: one launcher holds a kernel flock lock and passes it to the build, so no two heavy builds run at once and none starts under 16 GiB free; supersedes the P0b hand-built design (ARCHITECTURE.md, Heavy builds). Tooling only; first real use: MEASURE's union run, 1.59 GiB peak, 32 min."
   - date: 2026-11-11
@@ -213,7 +215,7 @@ under whose account. (d) Whether the weak version — a bot that spams groups an
 
 Plan `.claude/plans/2026-11-datalayer-public-path.md` (Out of scope, Amendment A); Razor review `~/marvin/state/relay/datalayer-public-path-razor-review-b1.md` (NOTEs, parked under the fix-loop rule, none reaches a public path today).
 - **The landing story has the same readiness defect** (lane S): `StoryMap.tsx:72` (camera) and `:152` (binary reveal) drop writes while tiles load (`isStyleLoaded()`), its `onLoad` (`:219`) waits on MapLibre `load`, and `lib/story/visibility.ts:48` guards the same way. On /map, `load` was measured not to fire for 70 s on an untouched page; the story is scroll-driven, so it renders more often, but the rule is the same: readiness is style-parsed (`src/lib/map/style-ready.ts`).
-- **A failed PMTiles header is never retried**: the layer reports error while visible and the source stays dead until reload.
+- **A PMTiles header that fails outright is never retried**: a header that is only late now recovers, but after a network failure the layer reports error while visible and the source stays dead until reload. A retry means removing and re-adding the shared source for all six layers, with its own design. With it, give `initSource`'s already-loaded path the same contract as the listener path: it ignores the add result, never calls `onRecovered` and has no tile-list guard (no way found to reach it on /map).
 - **WfsLayers' stale closure** (the R1-05 race on the WFS path; reads `visible` from its add effect's closure). No WFS-only layer is mounted on /map.
 - **A WFS-only layer's in-flight fetch writes its status after the layer is hidden** (Razor N2). Not public.
 - **No red test for WfsLayers' readiness, the terrain block, or the five cleanup cancels** (Razor N1). Terrain is the one production-visible behaviour here without a test.

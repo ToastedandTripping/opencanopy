@@ -92,8 +92,15 @@ export function createMockMap() {
     getSource: vi.fn((id: string) => {
       const src = sources.get(id);
       if (!src) return undefined;
+      // Like MapLibre's vector source, the tile list exists only once the
+      // TileJSON (for PMTiles, the archive header) has loaded.
+      const tiles =
+        src.type === "vector" && !sourcesPending
+          ? { tiles: [`${String(src.url)}/{z}/{x}/{y}`] }
+          : {};
       return {
         ...src,
+        ...tiles,
         setData: vi.fn(),
       };
     }),

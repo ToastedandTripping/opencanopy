@@ -216,14 +216,17 @@ function PmtilesLayers({
   classFilters,
   yearFilter,
   onError,
+  onRecovered,
 }: {
   layer: LayerDefinition;
   tileMinZoom?: number;
   visible: boolean;
   classFilters?: Record<string, string[]>;
   yearFilter?: number | null;
-  /** Called when PMTiles source fails to load (timeout or addLayer error) */
+  /** Called when the PMTiles header is 15 s late, or when adding the layers throws */
   onError?: (layerId: string) => void;
+  /** Called once the header has arrived (on time or late) and the layers were added */
+  onRecovered?: (layerId: string) => void;
 }) {
   const { current: map } = useMap();
 
@@ -257,6 +260,7 @@ function PmtilesLayers({
     const sourceId = PMTILES_SOURCE_ID;
     let sourcedataHandler: ((e: maplibregl.MapSourceDataEvent) => void) | null = null;
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let timedOut = false;
 
     /** Register the shared vector tile source (idempotent). */
     function addSource() {
@@ -273,8 +277,9 @@ function PmtilesLayers({
     /**
      * Add map layers for this data source.
      * Called only after the source has confirmed loaded (header resolved).
+     * Returns false when an add threw (already reported through onError).
      */
-    function addLayersToMap() {
+    function addLayersToMap(): boolean {
       try {
         const sourceLayer = layer.tileSource!.sourceLayer;
         const maxzoom = 22;
@@ -392,10 +397,12 @@ function PmtilesLayers({
         // effect ran; bring the new layers to current state (visibility,
         // class + year filters, opacity) in the same task, before any paint.
         applyCurrentStateRef.current();
+        return true;
       } catch (err) {
         // Bug 3 fix: surface errors instead of crashing silently
         console.error(`[OpenCanopy] Failed to add PMTiles layers for ${layer.id}:`, err);
         onError?.(layer.id);
+        return false;
       }
     }
 
@@ -416,23 +423,26 @@ function PmtilesLayers({
 
       // Otherwise, listen for the sourcedata event to confirm the source is ready
       sourcedataHandler = (e: maplibregl.MapSourceDataEvent) => {
-        if (e.sourceId === sourceId && mapInstance.isSourceLoaded(sourceId)) {
-          mapInstance.off("sourcedata", sourcedataHandler!);
-          sourcedataHandler = null;
-          if (timeoutId) clearTimeout(timeoutId);
-          pipelineLog("pmtiles-source", layer.id, { sourceId, action: "loaded" });
-          addLayersToMap();
-        }
+        if (e.sourceId !== sourceId || !mapInstance.isSourceLoaded(sourceId)) return;
+        // An errored source also reads as loaded; only a parsed header gives it a tile list.
+        if (!mapInstance.getSource<maplibregl.VectorTileSource>(sourceId)?.tiles) return;
+        mapInstance.off("sourcedata", sourcedataHandler!);
+        sourcedataHandler = null;
+        if (timeoutId) clearTimeout(timeoutId);
+        pipelineLog("pmtiles-source", layer.id, { sourceId, action: "loaded" });
+        if (!addLayersToMap()) return;
+        if (timedOut) pipelineLog("pmtiles-source", layer.id + " RECOVERED", { sourceId });
+        onRecovered?.(layer.id);
       };
       mapInstance.on("sourcedata", sourcedataHandler);
 
-      // Timeout: if source doesn't load in 15s, report error status
+      // 15 s without the header: report the error, but keep listening, so a
+      // header that is only late still brings the layers up.
       timeoutId = setTimeout(() => {
         if (sourcedataHandler) {
-          mapInstance.off("sourcedata", sourcedataHandler);
-          sourcedataHandler = null;
+          timedOut = true;
           pipelineLog("pmtiles-source", layer.id + " TIMEOUT", { sourceId });
-          console.warn(`[OpenCanopy] PMTiles source for ${layer.id} failed to load within 15s`);
+          console.warn(`[OpenCanopy] PMTiles source for ${layer.id} has not loaded after 15 s; its layers are added only if the header still arrives`);
           onError?.(layer.id);
         }
         timeoutId = null;
@@ -452,7 +462,7 @@ function PmtilesLayers({
       if (timeoutId) clearTimeout(timeoutId);
       // Don't remove layers on unmount -- they persist across re-renders
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onError/tileMinZoom/visible intentionally excluded: including them would teardown+recreate MapLibre sources on every prop change
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onError/onRecovered/tileMinZoom/visible intentionally excluded: including them would teardown+recreate MapLibre sources on every prop change
   }, [map, layer.id, layer.tileSource, layer.style]);
 
   // Apply visibility to whichever of this layer's tile layers exist.
@@ -1130,9 +1140,13 @@ const DataLayer = memo(function DataLayer({ layer, visible, yearFilter, classFil
   // catch. It records the failure only; the status effect below decides what
   // the reader sees. (It can run synchronously inside PmtilesLayers' add
   // effect when style and source are already loaded; harmless at runtime.)
+  // The recovery callback likewise only resets the flag.
   const [pmtilesFailed, setPmtilesFailed] = useState(false);
   const handlePmtilesError = useCallback(() => {
     setPmtilesFailed(true);
+  }, []);
+  const handlePmtilesRecovered = useCallback(() => {
+    setPmtilesFailed(false);
   }, []);
 
   const hasTileSource = !!layer.tileSource;
@@ -1306,14 +1320,21 @@ const DataLayer = memo(function DataLayer({ layer, visible, yearFilter, classFil
   // reports nothing: the six public layers share one PMTiles source, so one
   // header timeout fails them all, and StatusToast shows every "error" with no
   // visibility check. Turning a failed layer back on restores the error
-  // honestly (the source is still dead). No else branch: a visible layer that
-  // has not failed on the PMTiles path keeps whatever the WFS path wrote.
+  // honestly (the source has still not loaded). A visible layer that has not
+  // failed on the PMTiles path keeps whatever the WFS path wrote, so the only
+  // other clear is the move from failed back to not failed (a late header).
+  // That clear lives here, not in the recovery callback: a clear made there
+  // can run before React commits the failure's effect, and the stale effect
+  // would then queue the error over a drawing layer.
   // Declared after the WFS load effects on purpose, so it runs after their
-  // synchronous "loading" write in the same commit; an else-clear here would
-  // wipe it (test 10 is the tripwire).
+  // synchronous "loading" write in the same commit; an unconditional
+  // else-clear here would wipe it (test 10 is the tripwire).
+  const wasPmtilesFailedRef = useRef(false);
   useEffect(() => {
     if (!visible) clearLayerStatus(layer.id);
     else if (pmtilesFailed) setLayerStatus(layer.id, "error");
+    else if (wasPmtilesFailedRef.current) clearLayerStatus(layer.id);
+    wasPmtilesFailedRef.current = pmtilesFailed;
   }, [visible, pmtilesFailed, layer.id, setLayerStatus, clearLayerStatus]);
 
   // Raster layer (satellite imagery) — imperative for correct z-order.
@@ -1411,6 +1432,7 @@ const DataLayer = memo(function DataLayer({ layer, visible, yearFilter, classFil
             classFilters={classFilters}
             yearFilter={yearFilter}
             onError={handlePmtilesError}
+            onRecovered={handlePmtilesRecovered}
           />
         )}
 

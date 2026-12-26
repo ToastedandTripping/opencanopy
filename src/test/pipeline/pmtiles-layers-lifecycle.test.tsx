@@ -153,14 +153,18 @@ const lineId = (l: LayerDefinition) => `layer-${l.id}-tiles-line`;
 // ── Harness ──────────────────────────────────────────────────────────────────
 
 let mockMap: MockMap;
-const probe = { statuses: new Map<string, LayerStatus>() };
+const probe = {
+  statuses: new Map<string, LayerStatus>(),
+  setStatus: (() => {}) as (id: string, status: LayerStatus) => void,
+};
 
 /** Publishes the provider's current layerStatuses after each commit. */
 function StatusProbe() {
-  const { layerStatuses } = useLoadingContext();
+  const { layerStatuses, setLayerStatus } = useLoadingContext();
   useEffect(() => {
     probe.statuses = layerStatuses;
-  }, [layerStatuses]);
+    probe.setStatus = setLayerStatus;
+  }, [layerStatuses, setLayerStatus]);
   return null;
 }
 
@@ -188,6 +192,7 @@ function mount(layers: LayerProps[]) {
   const utils = render(tree(layers));
   return {
     rerender: (next: LayerProps[]) => utils.rerender(tree(next)),
+    unmount: () => utils.unmount(),
   };
 }
 
@@ -378,6 +383,118 @@ describe("DataLayer status follows (visible, failed) on the real LoadingProvider
     advance(100);
     rerender([{ layer: FILL, visible: false }]);
     advance(300);
+    expect(probe.statuses.has(FILL.id)).toBe(false);
+  });
+});
+
+// ── A header that arrives after the 15 s timeout still brings the layers up ──
+
+describe("a PMTiles header arriving after the 15 s timeout (late, not failed)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockMap._setStyleLoaded(true);
+    mockMap._setSourcesPending(true);
+  });
+
+  /** The header resolves: the source reads loaded and MapLibre says so. */
+  function headerArrives() {
+    act(() => {
+      mockMap._setSourcesPending(false);
+      mockMap._emit("sourcedata", { sourceId: PMTILES_SOURCE_ID });
+    });
+  }
+
+  const addedIds = () => mockMap.addLayer.mock.calls.map(([config]) => config.id);
+
+  it("22: the visible layer is added, its error clears and the listener is gone", () => {
+    mount([{ layer: FILL, visible: true }]);
+    advance(15_000);
+    advance(300);
+    expect(probe.statuses.get(FILL.id)).toBe("error");
+
+    headerArrives();
+    advance(300);
+    expect(mockMap.getLayer(fillId(FILL))).toBeDefined();
+    expect(mockMap.getLayoutProperty(fillId(FILL), "visibility")).toBe("visible");
+    expect(probe.statuses.has(FILL.id)).toBe(false);
+    expect(mockMap._listenerCount("sourcedata")).toBe(0);
+  });
+
+  it("23: recovery resets the failure, so hiding and re-showing brings no error back", () => {
+    const { rerender } = mount([{ layer: FILL, visible: true }]);
+    advance(15_000);
+    advance(300);
+    headerArrives();
+    advance(300);
+    expect(mockMap.getLayer(fillId(FILL))).toBeDefined();
+
+    rerender([{ layer: FILL, visible: false }]);
+    advance(300);
+    rerender([{ layer: FILL, visible: true }]);
+    advance(300);
+    expect(probe.statuses.has(FILL.id)).toBe(false);
+  });
+
+  it("24: an on-time header leaves a status that was already there (regression guard)", () => {
+    mount([{ layer: FILL, visible: true }]);
+    act(() => probe.setStatus(FILL.id, "empty"));
+    advance(300);
+    expect(probe.statuses.get(FILL.id)).toBe("empty");
+
+    headerArrives();
+    advance(300);
+    expect(mockMap.getLayer(fillId(FILL))).toBeDefined();
+    expect(probe.statuses.get(FILL.id)).toBe("empty");
+  });
+
+  it("25: a late header whose addLayer throws keeps the error", () => {
+    mount([{ layer: FILL, visible: true }]);
+    advance(15_000);
+    advance(300);
+    mockMap.addLayer.mockImplementation(() => {
+      throw new Error("addLayer refused");
+    });
+
+    headerArrives();
+    advance(300);
+    expect(addedIds()).toContain(fillId(FILL)); // the add was attempted
+    expect(probe.statuses.get(FILL.id)).toBe("error");
+  });
+
+  it("26: one late header adds the visible and the hidden layer on the shared source", () => {
+    mount([
+      { layer: FILL, visible: true },
+      { layer: FILL_B, visible: false },
+    ]);
+    advance(15_000);
+    advance(300);
+    expect(probe.statuses.get(FILL.id)).toBe("error");
+
+    headerArrives();
+    advance(300);
+    expect(mockMap.getLayoutProperty(fillId(FILL), "visibility")).toBe("visible");
+    expect(mockMap.getLayoutProperty(fillId(FILL_B), "visibility")).toBe("none");
+    expect(probe.statuses.has(FILL.id)).toBe(false);
+    expect(probe.statuses.has(FILL_B.id)).toBe(false);
+  });
+
+  it("27: unmounting after the timeout removes the listener", () => {
+    const { unmount } = mount([{ layer: FILL, visible: true }]);
+    advance(15_000);
+    unmount();
+    expect(mockMap._listenerCount("sourcedata")).toBe(0);
+
+    headerArrives();
+    expect(mockMap.addLayer).not.toHaveBeenCalled();
+  });
+
+  it("28: a header inside the 250 ms debounce window leaves no error behind", () => {
+    mount([{ layer: FILL, visible: true }]);
+    advance(15_000); // error queued, debounce pending
+    advance(100);
+    headerArrives();
+    advance(300);
+    expect(mockMap.getLayer(fillId(FILL))).toBeDefined();
     expect(probe.statuses.has(FILL.id)).toBe(false);
   });
 });
