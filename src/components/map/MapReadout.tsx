@@ -25,7 +25,9 @@ import { INITIAL_VIEW_STATE } from "@/lib/mapConfig";
  */
 export function MapReadout() {
   const { current: map } = useMap();
-  const [zoom, setZoom] = useState(INITIAL_VIEW_STATE.zoom);
+  // Start from the live map: a camera set in the constructor fires no `zoom`
+  // event this could hear.
+  const [zoom, setZoom] = useState(() => map?.getZoom() ?? INITIAL_VIEW_STATE.zoom);
   const [cursorPos, setCursorPos] = useState<{ lng: number; lat: number } | null>(null);
 
   useEffect(() => {

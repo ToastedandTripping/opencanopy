@@ -157,8 +157,33 @@ Hooks own UI state; URL is the shareable source of truth. On `/map`:
 - `useLayerState` — enabled layers; hydrates URL → localStorage → defaults.
   Renamed layer ids (2026-08-26: `tap-deferrals → old-growth-250`,
   `conservation-priority → tap-priority`) keep aliases on every input path
-  (URL hash, localStorage, popstate).
-- `useMapState` — viewport ↔ URL, history push only on genuine user changes
+  (URL hash, localStorage, popstate). Only a visitor's action writes storage
+  (toggle, preset tap, Discover pick); arrival and Back/Forward never do, and a
+  choice equal to the default removes the key. `restoreLayers` is the
+  Back/Forward path.
+- `useMapState` — viewport ↔ URL, history push only on genuine user changes.
+  - **The camera is set once, in the first frame.** The page reads it from the
+    hash (`readHashCamera`) and gives it to the map's constructor. Nothing
+    flies on arrival.
+  - **The map handle.** react-maplibre creates the map after `CanopyMap` has
+    rendered, so `<Map>` sets the parent's ref itself (`mergeRefs`), and the
+    page keeps the handle in state as well; the `moveend` sync subscribes when
+    it appears. `MapReadout` starts from the live map's zoom for the same
+    reason: a constructor camera fires no event.
+  - **Back/Forward.** Before each push the entry being left is rewritten with
+    what it was showing. `popstate` restores from the address (`layers=`, else
+    `preset=`, else the default), pushes nothing, and does nothing if the path
+    has changed.
+  - **One function writes positions** (address, history, Copy link, bug-report
+    mail): two decimals while a locate flight is in the air (tagged `movestart`
+    to the next `moveend`), or while the centre is within 0.02 degrees of where
+    locate last put the camera or of the control's last fix; else four. Any new
+    writer of a position goes through it. The visit counter gets origin and path
+    only.
+  - **The page's own flights release the locate button** (`releaseLocate`:
+    search, Discover, Back/Forward). MapLibre never drops follow mode for a
+    `flyTo`, so they jump to the current centre first. A control still waiting
+    for its first fix is not released by this.
 - `useTimeline` — the year. Since 2026-08-27 the year is a MapLibre
   global-state uniform: the registry's filter/opacity expressions read
   `["global-state", "currentYear"]` on the GPU and each tick is one

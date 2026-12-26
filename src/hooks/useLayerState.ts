@@ -116,6 +116,31 @@ export function resolveInitialLayers(): string[] {
   return parseLayersFromHash() ?? readFromStorage() ?? getDefaultLayers();
 }
 
+/**
+ * The layers an address stands for, which is what Back and Forward restore:
+ * `layers=` after aliases, public ids and exclusive pairs; else the `preset=`
+ * layers; else the default. Never storage.
+ */
+export function resolveAddressLayers(): string[] {
+  return deconflictExclusivePairs(parseLayersFromHash() ?? getDefaultLayers());
+}
+
+/**
+ * Remember a visitor's choice. A set equal to the default removes the key, so
+ * "no choice" keeps following the default.
+ */
+function persistChoice(ids: string[]): void {
+  const defaults = getDefaultLayers();
+  const isDefault =
+    ids.length === defaults.length && defaults.every((id) => ids.includes(id));
+  try {
+    if (isDefault) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
 /** Determine which preset (if any) exactly matches the given layers */
 export function computeActivePreset(layers: string[]): string | null {
   const sorted = [...layers].sort();
@@ -144,6 +169,8 @@ export interface LayerStateReturn {
   resetToDefaults: () => void;
   /** Set specific layer IDs (for hot spots etc.) */
   setLayers: (ids: string[]) => void;
+  /** Show what a Back/Forward address stands for. Writes nothing. */
+  restoreLayers: (layers: string[], preset: string | null) => void;
 }
 
 /**
@@ -154,7 +181,8 @@ export interface LayerStateReturn {
  *   2. localStorage
  *   3. Registry defaults
  *
- * Persists to localStorage on every change.
+ * Writes localStorage only on a visitor's action (toggle, preset tap, Discover
+ * pick). Arrival and Back/Forward never write.
  * URL sync is handled by useMapState.
  */
 export function useLayerState(): LayerStateReturn {
@@ -164,6 +192,22 @@ export function useLayerState(): LayerStateReturn {
     // SSR-safe: return defaults, will hydrate on mount
     return getDefaultLayers();
   });
+  // What is on screen, updated at once so two actions in one tick both count.
+  const layersRef = useRef(enabledLayers);
+
+  const show = useCallback((ids: string[]) => {
+    layersRef.current = ids;
+    setEnabledLayers(ids);
+  }, []);
+
+  /** A visitor's action: show the layers and remember them. */
+  const choose = useCallback(
+    (ids: string[]) => {
+      show(ids);
+      persistChoice(ids);
+    },
+    [show]
+  );
 
   // Hydrate from URL -> localStorage on mount. Only set when a non-default
   // source provides layers, so the common no-layers case keeps the useState
@@ -181,48 +225,58 @@ export function useLayerState(): LayerStateReturn {
       // causing a hydration mismatch on /map for shared-link/returning
       // visitors. This post-mount effect + initialized.current guard is the
       // correct pattern here.
+      layersRef.current = fromUrlOrStorage;
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEnabledLayers(fromUrlOrStorage);
     }
   }, []);
 
-  // Persist to localStorage on every change
-  useEffect(() => {
-    if (!initialized.current) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(enabledLayers));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [enabledLayers]);
+  const toggleLayer = useCallback(
+    (id: string) => {
+      const prev = layersRef.current;
+      choose(
+        prev.includes(id)
+          ? prev.filter((l) => l !== id)
+          : // Append the new layer, then de-conflict: if both members of an
+            // exclusive pair are present, the last one (the newly-added id) wins.
+            deconflictExclusivePairs([...prev, id])
+      );
+    },
+    [choose]
+  );
 
-  const toggleLayer = useCallback((id: string) => {
-    setEnabledLayers((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((l) => l !== id);
-      }
-      // Append the new layer, then de-conflict: if both members of an exclusive
-      // pair are present, the last one (the newly-added id) wins.
-      return deconflictExclusivePairs([...prev, id]);
-    });
-  }, []);
-
-  const applyPreset = useCallback((presetId: string) => {
-    const preset = LAYER_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
-    setEnabledLayers(deconflictExclusivePairs(validateLayerIds(preset.layers)));
-  }, []);
+  const applyPreset = useCallback(
+    (presetId: string) => {
+      const preset = LAYER_PRESETS.find((p) => p.id === presetId);
+      if (!preset) return;
+      choose(deconflictExclusivePairs(validateLayerIds(preset.layers)));
+    },
+    [choose]
+  );
 
   const resetToDefaults = useCallback(() => {
-    setEnabledLayers(getDefaultLayers());
-  }, []);
+    choose(getDefaultLayers());
+  }, [choose]);
 
-  const setLayers = useCallback((ids: string[]) => {
-    const filtered = validateLayerIds(ids);
-    // Apply the same mutual-exclusivity de-confliction used by toggleLayer so
-    // preset/URL-hydration paths can't silently enable conflicting pairs.
-    setEnabledLayers(deconflictExclusivePairs(filtered));
-  }, []);
+  const setLayers = useCallback(
+    (ids: string[]) => {
+      const filtered = validateLayerIds(ids);
+      // Apply the same mutual-exclusivity de-confliction used by toggleLayer so
+      // preset/URL-hydration paths can't silently enable conflicting pairs.
+      choose(deconflictExclusivePairs(filtered));
+    },
+    [choose]
+  );
+
+  const restoreLayers = useCallback(
+    (layers: string[], presetId: string | null) => {
+      const preset = LAYER_PRESETS.find((p) => p.id === presetId);
+      const ids =
+        layers.length > 0 ? layers : (preset?.layers ?? getDefaultLayers());
+      show(deconflictExclusivePairs(validateLayerIds(ids)));
+    },
+    [show]
+  );
 
   const activePreset = computeActivePreset(enabledLayers);
 
@@ -233,5 +287,6 @@ export function useLayerState(): LayerStateReturn {
     activePreset,
     resetToDefaults,
     setLayers,
+    restoreLayers,
   };
 }

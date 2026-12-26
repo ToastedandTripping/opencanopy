@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useImperativeHandle,
   forwardRef,
 } from "react";
 import Map, {
@@ -25,6 +24,7 @@ import { onStyleReady } from "@/lib/map/style-ready";
 import { DATA_LICENCE_HTML } from "@/lib/site-links";
 import { LAYER_REGISTRY_AVAILABLE, getLayer } from "@/lib/layers";
 import { initPMTiles } from "@/lib/layers/pmtiles-source";
+import { mergeRefs } from "@/lib/react/merge-refs";
 import { DataLayer } from "./DataLayer";
 import { MapPopup } from "./MapPopup";
 import { MapReadout } from "./MapReadout";
@@ -58,6 +58,10 @@ interface CanopyMapProps {
   onMapClick?: (lng: number, lat: number) => boolean;
   /** Override cursor style (e.g. "pointer" for watershed selection mode) */
   cursor?: string;
+  /** The camera of the first frame. Read once, when the map is constructed. */
+  initialCamera?: typeof INITIAL_VIEW_STATE;
+  /** Each position the locate button reports. */
+  onLocate?: (position: { lat: number; lng: number }) => void;
 }
 
 /** Module scope: a new object each render would rebuild the control. */
@@ -114,14 +118,15 @@ function MapStyleSync({ yearFilter }: { yearFilter?: number | null }) {
  * and dynamic data layers driven by the registry.
  */
 const CanopyMap = forwardRef<MapRef, CanopyMapProps>(function CanopyMap(
-  { className, enabledLayers, yearFilter, classFilters, children, onMapClick, cursor },
+  { className, enabledLayers, yearFilter, classFilters, children, onMapClick, cursor, initialCamera, onLocate },
   ref
 ) {
   const mapRef = useRef<MapRef>(null);
   const [popup, setPopup] = useState<PopupInfo | null>(null);
 
-  useImperativeHandle(ref, () => mapRef.current!);
-
+  // react-maplibre creates the map after this component has rendered, without
+  // rendering it again, so the parent's ref has to be set by <Map> itself.
+  const setMapRef = useMemo(() => mergeRefs(mapRef, ref), [ref]);
 
   // Expose map instance on window for e2e testing (Playwright screenshot regression).
   // Dev-only (D-fix): this previously shipped ungated to production window scope.
@@ -220,8 +225,8 @@ const CanopyMap = forwardRef<MapRef, CanopyMapProps>(function CanopyMap(
   return (
     <div className={className} style={{ width: "100%", height: "100%" }}>
       <Map
-        ref={mapRef}
-        initialViewState={INITIAL_VIEW_STATE}
+        ref={setMapRef}
+        initialViewState={initialCamera ?? INITIAL_VIEW_STATE}
         mapStyle={MAP_STYLES.dark}
         onClick={onClick}
         interactiveLayerIds={interactiveLayerIds}
@@ -239,6 +244,9 @@ const CanopyMap = forwardRef<MapRef, CanopyMapProps>(function CanopyMap(
           position="top-right"
           trackUserLocation
           showAccuracyCircle={false}
+          onGeolocate={(e) =>
+            onLocate?.({ lat: e.coords.latitude, lng: e.coords.longitude })
+          }
         />
         {/* Attribution collapsed by default to reduce bottom clutter */}
 

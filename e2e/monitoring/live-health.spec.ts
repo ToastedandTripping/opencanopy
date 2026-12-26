@@ -6,6 +6,8 @@
  *
  * Run separately with: npm run audit:live
  *
+ * Every page is kept out of the visit counter (scripts/live/block-counter.mjs).
+ *
  * Checks:
  *   1. Page loads within 30s
  *   2. Map canvas exists
@@ -27,19 +29,29 @@
  * (fish-streams, not public) is guarded through the proxy instead (check 9).
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { R2_PUBLIC_BASE, FOREST_AGE_RASTER_URL } from '../../src/lib/r2-config';
+import { blockCounter } from '../../scripts/live/block-counter.mjs';
+
+// Every page these tests open is blocked from the counter before it loads.
+const test = base.extend({
+  context: async ({ context }, provide) => {
+    await blockCounter(context);
+    await provide(context);
+  },
+});
 
 const PRODUCTION_URL = 'https://opencanopy.ca/map';
 
-// Parse the PMTiles CDN URL from registry.ts at test setup time.
-// This auto-updates when PMTILES_URL is bumped to a new version — no manual
-// test edits required on version bumps.
+// Build the PMTiles CDN URL from the R2 origin and the archive file name in
+// registry.ts (which writes the origin as ${R2_PUBLIC_BASE}, so there is no
+// literal https:// to match there). Auto-updates when PMTILES_URL is bumped.
 const REGISTRY_PATH = join(__dirname, '../../src/lib/layers/registry.ts');
 const REGISTRY_CONTENT = readFileSync(REGISTRY_PATH, 'utf-8');
-const PMTILES_URL_MATCH = REGISTRY_CONTENT.match(/pmtiles:\/\/(https:\/\/[^"]+\.pmtiles)/);
-const PMTILES_CDN_URL = PMTILES_URL_MATCH?.[1] ?? '';
+const PMTILES_FILE_MATCH = REGISTRY_CONTENT.match(/pmtiles:\/\/\$\{R2_PUBLIC_BASE\}\/([^`"']+\.pmtiles)/);
+const PMTILES_CDN_URL = PMTILES_FILE_MATCH ? `${R2_PUBLIC_BASE}/${PMTILES_FILE_MATCH[1]}` : '';
 
 // Override baseURL for this spec — we always hit production
 test.use({ baseURL: PRODUCTION_URL });
@@ -167,25 +179,37 @@ test('PMTiles file accessible on R2', async ({ request }) => {
 });
 
 test('forest-age raster overview renders at z5 on production', async ({ page }) => {
-  // At z5, forest-age renders via pre-rendered raster tiles (not vector).
-  // Verify the raster layer exists and is visible.
-  await page.goto(PRODUCTION_URL, { timeout: 30000, waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.maplibregl-canvas', { timeout: 30000 });
-  await waitForMapIdle(page, 60000);
-
-  const rasterState = await page.evaluate(() => {
-     
-    const map = (window as any).__opencanopy_map;
-    if (!map) return { found: false };
-    const layer = map.getLayer('layer-forest-age-raster');
-    return {
-      found: !!layer,
-      visibility: layer ? map.getLayoutProperty('layer-forest-age-raster', 'visibility') : null,
-    };
+  // At z5, forest-age renders via pre-rendered raster tiles (not vector). The
+  // hash turns it on: a bare /map has no layer enabled. The overview hides by
+  // opacity, never by layout visibility, so opacity and a loaded source are
+  // the evidence. MapLibre counts a tile that failed as loaded, so at least one
+  // overview picture must also have answered 200.
+  const overview = FOREST_AGE_RASTER_URL.split('{z}')[0];
+  let pictures = 0;
+  page.on('response', (response) => {
+    if (response.url().startsWith(overview) && response.status() === 200) pictures += 1;
   });
+  await page.goto(`${PRODUCTION_URL}#layers=forest-age`, { timeout: 30000, waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.maplibregl-canvas', { timeout: 30000 });
+  await ensureMapInstance(page, 30000);
 
-  expect(rasterState.found, 'forest-age raster layer should exist at z5').toBe(true);
-  expect(rasterState.visibility, 'forest-age raster should be visible').toBe('visible');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const map = (window as any).__opencanopy_map;
+          const id = 'layer-forest-age-raster';
+          if (!map?.getLayer(id)) return 'layer absent';
+          if (!(map.getPaintProperty(id, 'raster-opacity') > 0)) return 'opacity 0';
+          if (!map.isSourceLoaded('source-forest-age-raster')) return 'source loading';
+          return 'drawn';
+        }),
+      { message: 'forest-age raster should be drawn at z5', timeout: 60000 }
+    )
+    .toBe('drawn');
+  await expect
+    .poll(() => pictures, { message: `an overview picture under ${overview} should answer 200`, timeout: 60000 })
+    .toBeGreaterThan(0);
 });
 
 test('forest-age vector tiles render features at z11 on production', async ({ page }) => {

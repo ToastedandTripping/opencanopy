@@ -1,36 +1,57 @@
 /**
- * Deep-link hydration — visual-audit Batch 0 (P1 + P8).
+ * Deep-link hydration: a link opens at its place, with its layers.
  *
- * P1: the on-mount flyTo used to poll for the map 20 × 100 ms and then give up
- *     silently, so any load slower than ~2.2 s (cold cache, mobile, headless)
- *     landed on the default province view while `layers=` still applied. The
- *     camera must be applied whenever the map shows up — exactly once. (A
- *     re-fly on the map's `load` event was tried and removed: MapLibre honours
- *     an early flyTo, and a late re-fly would yank the camera off a user pan.)
+ * Arrival: a shared link's camera is given to the map's constructor, so it is
+ * right in the first frame and nothing flies later. It replaces P1's
+ * poll-then-flyTo, which missed on a cold load and then snapped the camera
+ * after the visitor had moved it. These render the real /map page with
+ * react-maplibre's real `<Map>` over a fake map library, so the page's own
+ * wiring (the hash initializer, the ref callback) is under test.
  *
  * P8: `#preset=threats` with no `layers=` hydrated nothing on initial load
- *     (parseLayersFromHash only read `layers=`) and nothing on popstate (the
- *     restore was gated on `parsed.layers`). A bare preset link must resolve to
- *     the preset's layers on both paths.
- *
- * Revert-proof: every test here fails against the pre-fix hook EXCEPT
- * "explicit layers= still wins", which is a regression guard (old code also
- * passed it).
+ * (parseLayersFromHash only read `layers=`) and nothing on popstate (the
+ * restore was gated on `parsed.layers`). A bare preset link must resolve to
+ * the preset's layers on both paths.
  */
-import { StrictMode, createElement, type ReactNode } from "react";
-import { renderHook, act } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { render, renderHook, act, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import Home from "@/app/map/page";
 import { useLayerState } from "@/hooks/useLayerState";
 import { useMapState } from "@/hooks/useMapState";
 import { LAYER_PRESETS } from "@/lib/layers";
+import { HOT_SPOTS } from "@/data/hotspots";
+import { createFakeMapLib } from "../mocks/maplib";
 
-type FlyArgs = { center: [number, number]; zoom: number };
+const harness = vi.hoisted(() => ({
+  mapLib: null as unknown,
+  /** The locate control's `onGeolocate`, as the page wired it. */
+  onGeolocate: undefined as ((e: unknown) => void) | undefined,
+}));
 
-/** MapRef stub whose `current` can be attached late, with a controllable loaded() state. */
-function makeLateMap(loaded = true) {
-  const flyTo = vi.fn<(a: FlyArgs) => void>();
-  const listeners: Record<string, Array<() => void>> = {};
-  const onceCalls: string[] = [];
+vi.mock("react-map-gl/maplibre", async (importOriginal) => {
+  const real = await importOriginal<typeof import("react-map-gl/maplibre")>();
+  const react = await import("react");
+  const RealMap = real.default as unknown as import("react").ComponentType<Record<string, unknown>>;
+  return {
+    ...real,
+    default: react.forwardRef(function MapWithFakeLib(props: Record<string, unknown>, ref) {
+      return react.createElement(RealMap, { ...props, ref, mapLib: harness.mapLib });
+    }),
+    NavigationControl: () => null,
+    ScaleControl: () => null,
+    GeolocateControl: (props: { onGeolocate?: (e: unknown) => void }) => {
+      harness.onGeolocate = props.onGeolocate;
+      return null;
+    },
+  };
+});
+vi.mock("maplibre-gl", () => ({ default: {}, setWorkerUrl: vi.fn(), addProtocol: vi.fn() }));
+vi.mock("@/components/map/DataLayer", () => ({ DataLayer: () => null }));
+
+/** MapRef stub for the hook-only popstate cases. */
+function makeMapRef() {
   const fakeMap = {
     getCenter: () => ({ lat: 50, lng: -124 }),
     getZoom: () => 10,
@@ -38,90 +59,187 @@ function makeLateMap(loaded = true) {
     getBearing: () => 0,
     on: () => {},
     off: () => {},
-    loaded: () => loaded,
-    once: (ev: string, fn: () => void) => { onceCalls.push(ev); (listeners[ev] ||= []).push(fn); },
-    fire: (ev: string) => { (listeners[ev] || []).splice(0).forEach((fn) => fn()); },
+    jumpTo: () => {},
   };
-  const handle = { getMap: () => fakeMap, flyTo };
-  const ref = { current: null as null | typeof handle };
-  return { ref: ref as never, attach: () => { ref.current = handle; }, flyTo, fakeMap, onceCalls };
+  return { current: { getMap: () => fakeMap, flyTo: vi.fn() } } as never;
+}
+
+/** Render /map at `hash` and let the map appear, with no other input. */
+async function openMapPage(hash: string) {
+  window.history.replaceState(null, "", `/map${hash}`);
+  const fake = createFakeMapLib();
+  harness.mapLib = fake.mapLib;
+  const view = render(createElement(Home));
+  await act(async () => {});
+  expect(fake.maps, "the map never appeared").toHaveLength(1);
+  return { fake, view, map: fake.maps[0] };
+}
+
+const DEFAULT_CAMERA = { center: [-125.5, 54], zoom: 5, pitch: 0, bearing: 0 };
+
+/** A jump was made to the camera's own centre, before the flight. */
+function expectReleasedBeforeFlight(map: Awaited<ReturnType<typeof openMapPage>>["map"]) {
+  expect(map.jumpTo).toHaveBeenCalledWith({ center: { lng: -125.5, lat: 54 } });
+  expect(map.jumpTo.mock.invocationCallOrder[0]).toBeLessThan(map.flyTo.mock.invocationCallOrder[0]);
 }
 
 beforeEach(() => {
+  harness.onGeolocate = undefined;
   vi.useFakeTimers();
   localStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   localStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 
-describe("P1 — deep-link camera survives a slow map mount", () => {
-  it("applies the hash camera when the map attaches 5 s after mount (old code gave up at 2.2 s)", () => {
-    window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=11&layers=parks");
-    const m = makeLateMap(true);
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: ["parks"], activePreset: null }));
+describe("map arrival: a shared link opens at its camera in the first frame", () => {
+  const LINK = "#lat=53.9&lng=-122.75&z=11&pitch=30&bearing=45&layers=parks";
 
-    act(() => { vi.advanceTimersByTime(5000); });
-    expect(m.flyTo).not.toHaveBeenCalled(); // nothing to fly yet — map not mounted
-
-    m.attach();
-    act(() => { vi.advanceTimersByTime(300); });
-
-    expect(m.flyTo).toHaveBeenCalledTimes(1);
-    const args = m.flyTo.mock.calls[0][0];
-    expect(args.center).toEqual([-122.75, 53.9]);
-    expect(args.zoom).toBe(11);
+  it("gives the hash camera to the map's constructor", async () => {
+    const { fake } = await openMapPage(LINK);
+    expect(fake.options[0]).toMatchObject({
+      center: [-122.75, 53.9],
+      zoom: 11,
+      pitch: 30,
+      bearing: 45,
+    });
   });
 
-  it("flies exactly once, immediately, even when the map reports loaded() === false; never subscribes to load", () => {
-    window.history.replaceState(null, "", "/#lat=49.38&lng=-125.86&z=8&layers=forest-age");
-    const m = makeLateMap(false);
-    m.attach();
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: ["forest-age"], activePreset: null }));
-
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(m.flyTo).toHaveBeenCalledTimes(1);
-    expect(m.flyTo.mock.calls[0][0].zoom).toBe(8);
-    // A late re-fly would call stop() over the user's first pan (Razor W1).
-    expect(m.onceCalls).not.toContain("load");
-    act(() => { m.fakeMap.fire("load"); });
-    expect(m.flyTo).toHaveBeenCalledTimes(1);
+  it("starts the zoom readout from the map, not from the default view", async () => {
+    const { view } = await openMapPage(LINK);
+    expect(view.queryByText("z11.0")).not.toBeNull();
+    expect(view.queryByText("z5.0")).toBeNull();
   });
 
-  it("React StrictMode double-invoke still produces exactly one fly", () => {
-    window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=11");
-    const m = makeLateMap(true);
-    m.attach();
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(StrictMode, null, children);
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: [], activePreset: null }), { wrapper });
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(m.flyTo).toHaveBeenCalledTimes(1);
+  it("never flies or jumps the camera on load, including after 130 s", async () => {
+    const { map } = await openMapPage(LINK);
+    await act(async () => {
+      vi.advanceTimersByTime(130_000);
+    });
+    expect(map.flyTo).not.toHaveBeenCalled();
+    expect(map.jumpTo).not.toHaveBeenCalled();
   });
 
-  it("gives up after 120 s if the map never mounts (no forever-timer)", () => {
-    window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=11");
-    const m = makeLateMap(true);
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: [], activePreset: null }));
-    act(() => { vi.advanceTimersByTime(130_000); });
-    expect(vi.getTimerCount()).toBe(0);
-    m.attach();
-    act(() => { vi.advanceTimersByTime(5000); });
-    expect(m.flyTo).not.toHaveBeenCalled();
+  it("the address follows the map on a page where nothing else rendered", async () => {
+    const { map } = await openMapPage("");
+    Object.assign(map.camera, { lat: 50.5, lng: -120.25, zoom: 9 });
+    await act(async () => {
+      map._emit("moveend", {});
+      vi.advanceTimersByTime(250);
+    });
+    expect(window.location.hash).toBe("#lat=50.5000&lng=-120.2500&z=9.0");
   });
 
-  it("stops polling on unmount (no flyTo after the hook is gone)", () => {
-    window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=11");
-    const m = makeLateMap(true);
-    const { unmount } = renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: [], activePreset: null }));
-    act(() => { vi.advanceTimersByTime(1000); });
-    unmount();
-    m.attach();
-    act(() => { vi.advanceTimersByTime(2000); });
-    expect(m.flyTo).not.toHaveBeenCalled();
+  it("a search result moves the map on a cold visit", async () => {
+    const { map, view } = await openMapPage("");
+    const input = view.getByRole("combobox");
+    await act(async () => {
+      fireEvent.change(input, { target: { value: "53.9,-122.75" } });
+      vi.advanceTimersByTime(400);
+    });
+    await act(async () => {
+      fireEvent.click(view.getByRole("option"));
+    });
+    expect(map.flyTo).toHaveBeenCalledTimes(1);
+    expect(map.flyTo.mock.calls[0][0]).toMatchObject({ center: [-122.75, 53.9], zoom: 12 });
+  });
+});
+
+describe("map arrival: the locate button and the page's own flights", () => {
+  it("a search releases the locate button before it flies", async () => {
+    const { map, view } = await openMapPage("");
+    await act(async () => {
+      fireEvent.change(view.getByRole("combobox"), { target: { value: "53.9,-122.75" } });
+      vi.advanceTimersByTime(400);
+    });
+    await act(async () => {
+      fireEvent.click(view.getByRole("option"));
+    });
+    expectReleasedBeforeFlight(map);
+  });
+
+  it("a Discover pick releases the locate button before it flies", async () => {
+    const { map, view } = await openMapPage("");
+    await act(async () => {
+      fireEvent.click(view.getByRole("button", { name: "Discover hot spots" }));
+    });
+    await act(async () => {
+      fireEvent.click(view.getAllByRole("button", { name: "Explore" })[0]);
+    });
+    expectReleasedBeforeFlight(map);
+  });
+
+  it("the control's fix reaches the writers: two decimals at that place", async () => {
+    const { map } = await openMapPage("");
+    act(() => harness.onGeolocate!({ coords: { latitude: 49.123456, longitude: -123.987654 } }));
+    Object.assign(map.camera, { lat: 49.123456, lng: -123.987654, zoom: 15 });
+    await act(async () => {
+      map._emit("moveend", {});
+      vi.advanceTimersByTime(250);
+    });
+    expect(window.location.hash).toBe("#lat=49.12&lng=-123.99&z=15.0");
+  });
+});
+
+describe("map arrival: a Discover pick leaves an entry that shows where the visitor was", () => {
+  // With reduced motion MapLibre's flyTo is an immediate jump, so a camera read
+  // after it is already the hot spot's.
+  it("rewrites the entry left with the departure camera even when the flight is instant", async () => {
+    const { map, view } = await openMapPage("#lat=54.0000&lng=-125.5000&z=5.0&layers=parks");
+    map.flyTo.mockImplementation(({ center, zoom }: { center: [number, number]; zoom: number }) => {
+      Object.assign(map.camera, { lng: center[0], lat: center[1], zoom });
+      map._emit("moveend", {});
+    });
+    const rewrites = vi.spyOn(window.history, "replaceState");
+    const pushes = vi.spyOn(window.history, "pushState");
+
+    await act(async () => {
+      fireEvent.click(view.getByRole("button", { name: "Discover hot spots" }));
+    });
+    await act(async () => {
+      fireEvent.click(view.getAllByRole("button", { name: "Explore" })[0]);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+
+    expect(map.flyTo).toHaveBeenCalledTimes(1);
+    expect(pushes).toHaveBeenCalledTimes(1);
+    expect(rewrites.mock.calls[0][2]).toBe("#lat=54.0000&lng=-125.5000&z=5.0&layers=parks");
+    // The pushed entry then follows the map to the hot spot.
+    expect(window.location.hash).toContain(`lat=${HOT_SPOTS[0].center[1].toFixed(4)}&`);
+  });
+});
+
+describe("map arrival: what a hash that is not a whole camera opens", () => {
+  it("a latitude out of range opens the default camera and does not throw", async () => {
+    const { fake } = await openMapPage("#lat=95&lng=-123&z=10");
+    expect(fake.options[0]).toMatchObject(DEFAULT_CAMERA);
+  });
+
+  it("zoom and layers with no position open the province as before, not zoom 10", async () => {
+    const { fake } = await openMapPage("#z=10&layers=parks");
+    expect(fake.options[0]).toMatchObject(DEFAULT_CAMERA);
+  });
+
+  it("the prerendered HTML is the first client render, with or without a hash", () => {
+    const html = (hash: string) => {
+      window.history.replaceState(null, "", `/map${hash}`);
+      return renderToString(createElement(Home));
+    };
+    vi.stubGlobal("window", undefined);
+    const server = renderToString(createElement(Home));
+    vi.unstubAllGlobals();
+
+    expect(server.length).toBeGreaterThan(1000);
+    expect(html("")).toBe(server);
+    expect(html("#lat=53.9&lng=-122.75&z=11&layers=parks")).toBe(server);
   });
 });
 
@@ -155,10 +273,9 @@ describe("P8 — a bare #preset= link hydrates the preset's layers", () => {
   });
 
   it("layers= with only invalid ids plus preset= reaches the restore handler as ([], preset) on popstate", () => {
-    const m = makeLateMap(true);
-    m.attach();
+    const mapRef = makeMapRef();
     const onLayerRestore = vi.fn();
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: [], activePreset: null, onLayerRestore }));
+    renderHook(() => useMapState({ mapRef, map: null, enabledLayers: [], activePreset: null, onLayerRestore }));
     window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=9&layers=bogus&preset=threats");
     act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
     // Same URL must resolve the same way on Back/Forward as on a fresh load (Razor W2).
@@ -166,10 +283,9 @@ describe("P8 — a bare #preset= link hydrates the preset's layers", () => {
   });
 
   it("on popstate (back/forward) with no layers= in the hash", () => {
-    const m = makeLateMap(true);
-    m.attach();
+    const mapRef = makeMapRef();
     const onLayerRestore = vi.fn();
-    renderHook(() => useMapState({ mapRef: m.ref, enabledLayers: [], activePreset: null, onLayerRestore }));
+    renderHook(() => useMapState({ mapRef, map: null, enabledLayers: [], activePreset: null, onLayerRestore }));
 
     window.history.replaceState(null, "", "/#lat=53.9&lng=-122.75&z=9&preset=threats");
     act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });

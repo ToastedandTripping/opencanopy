@@ -51,7 +51,8 @@
         const data = {
             type: 'pageview',
             sessionId: getSessionId(),
-            pageUrl: window.location.href,
+            // Origin and path only: /map keeps the camera in the fragment.
+            pageUrl: window.location.origin + window.location.pathname,
             pageTitle: document.title,
             referrer: document.referrer,
             ...getScreenInfo()

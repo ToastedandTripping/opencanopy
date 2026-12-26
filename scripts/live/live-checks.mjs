@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Live production checks for a /map release (plan: .claude/plans/2026-11-datalayer-public-path.md,
- * Release and Amendment A). Headless Chromium against a deployed URL, no user interaction unless a
+ * Live production checks for a /map release. Headless Chromium against a deployed URL, no user interaction unless a
  * mode says so; writes one JSON result per run. Run from the repo root (needs `playwright`).
  *
  *   node scripts/live/live-checks.mjs console    <baseUrl> <out.json>
@@ -12,6 +11,9 @@
  *   node scripts/live/live-checks.mjs story      <baseUrl> <out.json>
  *   node scripts/live/live-checks.mjs deeplink   <baseUrl> <out.json>
  *   node scripts/live/live-checks.mjs late-header <baseUrl> <out.json>
+ *   node scripts/live/live-checks.mjs search     <baseUrl> <out.json>
+ *   node scripts/live/live-checks.mjs late-pan   <baseUrl> <out.json>
+ *   node scripts/live/live-checks.mjs privacy    <baseUrl> <out.json>
  *
  * console:    load /map, wait 30 s; record console.error and pageerror only, normalised
  *             (query strings, hex ids and numbers stripped) and de-duplicated.
@@ -32,8 +34,6 @@
  * story:      once the story style is loaded, scroll / at reading pace (300 px per 0.7 s) with
  *             map.jumpTo wrapped to count calls (recorded: unreachable on this story), then resize the
  *             window twice. Pass = no pageerror, no error screen, map still mounted.
- * deeplink:   /map#lat=49.3&lng=-123.1&z=10, then one click on the layer-panel toggle (the render
- *             that runs the deep-link flyTo). Pass = no pageerror; whether it landed is recorded.
  * late-header: open /map#layers=cutblocks with the first archive request (the header) held 20 s, past
  *             PmtilesLayers' 15 s timeout. After release, poll every 2 s for up to 60 s for the
  *             source's tile list, wait 5 s, read the cutblocks fill layer. The run counts only if
@@ -42,19 +42,39 @@
  *             still showing at the end. Not counted: pass = null (no verdict; repeat at host load
  *             under 8, up to three runs). The border is recorded before release and at the end; an
  *             unreadable legend (null) does not decide the verdict.
+ * deeplink:   with no input at all, open /map#lat=49.3&lng=-123.1&z=10 and, in a second fresh
+ *             context, the address read from the landing page's "Explore the Map" button. Pass = both
+ *             cameras at their address as soon as the map exists, 1.5 s later and at 10 s (so a late
+ *             flight fails), and no pageerror. The button's address landed once by luck in
+ *             October 2026: if it passes on a deploy that should fail, run it again.
+ * search:     fresh context; type a town, choose the first result. Pass = the camera ends within 0.05
+ *             degrees of that result's coordinates in the geocoder response the page received.
+ * late-pan:   open a deep link, drag, wait 15 s, open the layer panel, wait 3 s. Pass = the camera
+ *             is where the drag left it.
+ * privacy:    record what the page hands the visit counter (and send nothing). Open a deep link with
+ *             a sentinel latitude and longitude, pan, click the bug button, reload, switch tabs. Pass =
+ *             at least one page view recorded and no payload, URL-decoded, holds a latitude or longitude
+ *             of the link or of the address at reload, exact or rounded to one decimal or more.
+ * For deeplink, search, late-pan and privacy, a run in which the map never appeared (or, for
+ * late-pan and privacy, the drag did not move it) is unverified: "unverified": true, "pass": null.
  * Every result records instrumentSha256. An edit to a mode's code voids that mode's earlier
  * baselines, not other modes'. Since release 4 (4de59d7), console and attach are unchanged in code;
  * visibility changed in ff9bc25 (header-only hold) and year in dc48115 (timeline opened by keyboard).
+ *
+ * No visit reaches the counter from any mode: every page goes through block-counter.mjs before it
+ * loads. Baselines taken before that remain good except where a mode's behaviour depends on the
+ * counter: `console` would have listed an error logged by a counter request.
  *
  * The comparison rules (two baseline runs, two candidate runs) live in the plan; this only measures.
  */
 import { chromium } from "playwright";
 import { writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { blockCounter } from "./block-counter.mjs";
 
 const [mode, baseUrl, outPath, layerArg] = process.argv.slice(2);
 if (!mode || !baseUrl || !outPath) {
-  console.error("usage: live-checks.mjs <console|attach|visibility|year|interact|story|deeplink|late-header> <baseUrl> <out.json> [layerId]");
+  console.error("usage: live-checks.mjs <console|attach|visibility|year|interact|story|deeplink|late-header|search|late-pan|privacy> <baseUrl> <out.json> [layerId]");
   process.exit(2);
 }
 const base = baseUrl.replace(/\/$/, "");
@@ -106,9 +126,37 @@ function snapshot(page, layerId) {
   }, layerId);
 }
 
+const waitForMap = (p) =>
+  p.waitForFunction(() => !!window.__ocMap?.(), null, { timeout: 45_000 }).then(() => true).catch(() => false);
+
+const readCamera = (p) =>
+  p.evaluate(() => {
+    const map = window.__ocMap?.();
+    if (!map) return null;
+    const c = map.getCenter();
+    return { lng: c.lng, lat: c.lat, zoom: map.getZoom() };
+  });
+
+/** Drag the map from its centre, as a visitor would, and wait for the inertia to end. */
+async function dragMap(p, dx, dy) {
+  const box = await p.locator(".maplibregl-canvas").boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await p.mouse.move(cx, cy);
+  await p.mouse.down();
+  await p.mouse.move(cx + dx, cy + dy, { steps: 12 });
+  await p.mouse.up();
+  await p.waitForTimeout(3_000);
+}
+
+const apart = (a, b) => Math.max(Math.abs(a.lng - b.lng), Math.abs(a.lat - b.lat));
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await installMapFinder(page);
+// What the page hands the counter, kept only by `privacy`.
+const payloads = [];
+await blockCounter(page, mode === "privacy" ? { record: (body) => payloads.push(body) } : {});
 const result = {
   mode, baseUrl: base, startedAt: new Date().toISOString(),
   instrumentSha256: createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),
@@ -261,30 +309,138 @@ try {
     result.hashFollowed_M1a_measurement = after.hash !== before.hash && after.hash.includes("z=");
     result.pass = pageErrors.length === 0 && result.wheelMoved && result.dragMoved;
   } else if (mode === "deeplink") {
-    // A camera deep link: /map#lat=..&lng=..&z=.. lands at the encoded camera with no pageerror.
-    const target = { lat: 49.3, lng: -123.1, z: 10 };
-    const pageErrors = [];
-    page.on("pageerror", (e) => pageErrors.push(normalise(e.message)));
-    await page.goto(`${base}/map#lat=${target.lat}&lng=${target.lng}&z=${target.z}`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector(".maplibregl-canvas", { timeout: 30_000 });
-    await page.waitForTimeout(10_000);
-    // The deep-link flyTo runs only once /map re-renders after the map exists (CanopyMap's
-    // dep-less useImperativeHandle; critic r3). One click on the layer-panel toggle forces that
-    // render, as a visitor's first click would.
-    await page.getByRole("button", { name: "Toggle layer panel" }).click();
-    await page.waitForTimeout(6_000);
-    const cam = await page.evaluate(() => {
-      const map = window.__ocMap?.();
-      return { zoom: map?.getZoom() ?? null, center: map ? map.getCenter().toArray() : null };
+    // A shared link and the landing button's address open at their camera with no input at all.
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    const button = await page.getByRole("link", { name: "Explore the Map" }).first().getAttribute("href", { timeout: 45_000 });
+    const addresses = [
+      { name: "link", url: `${base}/map#lat=49.3&lng=-123.1&z=10` },
+      { name: "landing button", url: new URL(button, `${base}/`).href },
+    ];
+    const runs = [];
+    for (const { name, url } of addresses) {
+      const params = new URLSearchParams(new URL(url).hash.slice(1));
+      const target = { lat: Number(params.get("lat")), lng: Number(params.get("lng")), zoom: Number(params.get("z")) };
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      await blockCounter(context);
+      const fresh = await context.newPage();
+      await installMapFinder(fresh);
+      const pageErrors = [];
+      fresh.on("pageerror", (e) => pageErrors.push(normalise(e.message)));
+      await fresh.goto(url, { waitUntil: "domcontentloaded" });
+      const mapSeen = await waitForMap(fresh);
+      // Two reads in the first two seconds of the map's life: a flight made later is a failure.
+      const first = await readCamera(fresh);
+      await fresh.waitForTimeout(1_500);
+      const soon = await readCamera(fresh);
+      await fresh.waitForTimeout(8_500);
+      const camera = await readCamera(fresh);
+      const there = (read) => !!read && Math.abs(read.zoom - target.zoom) < 0.5 && apart(read, target) < 0.05;
+      // A button address with no camera in it has nothing to land on: that is a failure, not a pass.
+      const landed = params.has("lat") && params.has("lng") && params.has("z") && [first, soon, camera].every(there);
+      runs.push({ name, url, target, first, soon, camera, mapSeen, landed, pageErrors });
+      await context.close();
+    }
+    result.runs = runs;
+    result.pass = runs.every((r) => r.landed && r.pageErrors.length === 0);
+    if (runs.some((r) => !r.mapSeen)) {
+      result.unverified = true;
+      result.pass = null;
+    }
+  } else if (mode === "search") {
+    // A cold visitor's town search moves the map. No other input.
+    const query = "Nelson";
+    const answers = [];
+    page.on("response", (res) => {
+      if (res.url().includes("api.maptiler.com/geocoding/")) answers.push(res);
     });
-    result.target = target;
-    result.camera = cam;
-    result.pageErrors = pageErrors;
-    result.pageErrorCount = pageErrors.length;
-    result.landed = cam.zoom != null && Math.abs(cam.zoom - target.z) < 0.5 &&
-      Math.abs(cam.center[0] - target.lng) < 0.05 && Math.abs(cam.center[1] - target.lat) < 0.05;
-    // Blocking half: no pageerror. Landing is recorded (deep-link camera is M1a's item).
-    result.pass = pageErrors.length === 0;
+    await page.goto(`${base}/map`, { waitUntil: "domcontentloaded" });
+    const mapSeen = await waitForMap(page);
+    await page.waitForTimeout(8_000);
+    result.before = await readCamera(page);
+    await page.getByRole("combobox", { name: "Search for a location" }).fill(query);
+    const first = page.locator("#search-result-0");
+    await first.waitFor({ timeout: 30_000 });
+    const [lng, lat] = (await answers.at(-1).json()).features[0].center;
+    await first.click();
+    await page.waitForTimeout(6_000);
+    result.query = query;
+    result.target = { lng, lat };
+    result.camera = await readCamera(page);
+    result.pass = !!result.camera && apart(result.camera, result.target) <= 0.05;
+    if (!mapSeen) {
+      result.unverified = true;
+      result.pass = null;
+    }
+  } else if (mode === "late-pan") {
+    // Nothing moves the camera after the visitor has moved it.
+    await page.goto(`${base}/map#lat=49.3&lng=-123.1&z=10`, { waitUntil: "domcontentloaded" });
+    const mapSeen = await waitForMap(page);
+    await page.waitForTimeout(8_000);
+    result.beforeDrag = await readCamera(page);
+    if (mapSeen) {
+      await dragMap(page, 250, 120);
+      result.dragged = await readCamera(page);
+      await page.waitForTimeout(15_000);
+      await page.getByRole("button", { name: "Toggle layer panel" }).click();
+      await page.waitForTimeout(3_000);
+      result.camera = await readCamera(page);
+    }
+    const moved = !!result.dragged && apart(result.beforeDrag, result.dragged) > 0.01;
+    result.pass = moved && apart(result.dragged, result.camera) < 0.001 &&
+      Math.abs(result.dragged.zoom - result.camera.zoom) < 0.01;
+    if (!moved) {
+      result.unverified = true;
+      result.pass = null;
+    }
+  } else if (mode === "privacy") {
+    // Nothing handed to the visit counter carries a position. blockCounter records it all and sends none.
+    const sentinel = { lat: "49.31415", lng: "-123.14159" };
+    await page.goto(`${base}/map#lat=${sentinel.lat}&lng=${sentinel.lng}&z=10`, { waitUntil: "domcontentloaded" });
+    let mapSeen = await waitForMap(page);
+    await page.waitForTimeout(8_000);
+    let moved = false;
+    if (mapSeen) {
+      const before = await readCamera(page);
+      await dragMap(page, 150, 150);
+      moved = apart(before, await readCamera(page)) > 0.01;
+      // The bug button builds a mail holding the position; the click reaches the tracker too.
+      await page.getByRole("link", { name: "Report a bug" }).click();
+      await page.waitForTimeout(1_000);
+    }
+    const hashAtReload = await page.evaluate(() => location.hash);
+    const atReload = new URLSearchParams(hashAtReload.slice(1));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    mapSeen = (await waitForMap(page)) && mapSeen;
+    await page.waitForTimeout(8_000);
+    // Headless tabs do not report hidden, so the switch is made on the document.
+    await page.evaluate(() => {
+      for (const hidden of [true, false]) {
+        Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }
+    });
+    await page.waitForTimeout(2_000);
+    const decode = (text) => {
+      try { return decodeURIComponent(text); } catch { return text; }
+    };
+    const secrets = [sentinel.lat, sentinel.lng, atReload.get("lat"), atReload.get("lng")].filter(Boolean).map(Number);
+    // Any decimal number that is one of them, exactly or rounded to as many places as it has (one or more).
+    const leaked = (text) => (text.match(/\d+\.\d+/g) ?? []).some((token) => {
+      const places = token.split(".")[1].length;
+      return secrets.some((v) => Number(token).toFixed(places) === Math.abs(v).toFixed(places));
+    });
+    const pageViews = payloads.filter((p) => p.includes('"type":"pageview"')).length;
+    result.hashAtReload = hashAtReload;
+    result.secrets = secrets;
+    result.payloadCount = payloads.length;
+    result.pageViews = pageViews;
+    result.leaks = payloads.filter((p) => leaked(p) || leaked(decode(p)));
+    result.pass = pageViews > 0 && result.leaks.length === 0;
+    if (!mapSeen || !moved || pageViews === 0) {
+      result.unverified = true;
+      // A recorded leak stays a failure however the rest of the run went.
+      result.pass = result.leaks.length > 0 ? false : null;
+    }
   } else if (mode === "story") {
     // Scroll / at reading pace once the story map's style is loaded, wrapping map.jumpTo to count
     // the camera writes that reach it, and watch for Next's error page replacing the story.

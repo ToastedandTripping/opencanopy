@@ -3,6 +3,7 @@
 import { prefersReducedMotion } from "@/lib/a11y/reduced-motion";
 
 import { useRef, useState, useCallback, useEffect, useMemo } from "react";
+import { flushSync } from "react-dom";
 import type { MapRef } from "react-map-gl/maplibre";
 import { CanopyMap } from "@/components/map";
 import { DrawTool, boundsToSelectionBBox } from "@/components/map/DrawTool";
@@ -27,7 +28,8 @@ import { StatusToast } from "@/components/ui/StatusToast";
 import { MapErrorBoundary } from "@/components/ui/MapErrorBoundary";
 import { getLayer } from "@/lib/layers";
 import { useLayerState } from "@/hooks/useLayerState";
-import { useMapState } from "@/hooks/useMapState";
+import { useMapState, readHashCamera } from "@/hooks/useMapState";
+import { releaseLocate } from "@/lib/map/release-locate";
 import { useTimeline, RENDER_WATCHDOG_MS } from "@/hooks/useTimeline";
 import { useWatershedSelection } from "@/hooks/useWatershedSelection";
 import {
@@ -62,6 +64,15 @@ function logCalc(payload: Record<string, unknown>): void {
 
 export default function Home() {
   const mapRef = useRef<MapRef>(null);
+  // The same handle in state, so what depends on the map runs when it appears.
+  const [mapHandle, setMapHandle] = useState<MapRef | null>(null);
+  const attachMap = useCallback((handle: MapRef | null) => {
+    mapRef.current = handle;
+    setMapHandle(handle);
+  }, []);
+  // Read during the first render: react-maplibre builds the map from it, so an
+  // effect would be too late. Only the map sees it, never the HTML.
+  const [initialCamera] = useState(readHashCamera);
   const [layerPanelOpen, setLayerPanelOpen] = useState(false);
   const [hotSpotPanelOpen, setHotSpotPanelOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -262,6 +273,7 @@ export default function Home() {
     activePreset,
     resetToDefaults,
     setLayers,
+    restoreLayers,
   } = useLayerState();
 
   // Compute active timeline layers: enabled layers that have a timelineField.
@@ -330,23 +342,12 @@ export default function Home() {
 
   const showTimelineButton = timelineEligible;
 
-  const handleLayerRestore = useCallback(
-    (layers: string[], preset: string | null) => {
-      // URL layers are authoritative -- only fall back to preset if no layers encoded
-      if (layers.length > 0) {
-        setLayers(layers);
-      } else if (preset) {
-        applyPreset(preset);
-      }
-    },
-    [setLayers, applyPreset]
-  );
-
-  const { getShareUrl } = useMapState({
+  const { getShareUrl, getBugReportBody, recordFix } = useMapState({
     mapRef,
+    map: mapHandle,
     enabledLayers,
     activePreset,
-    onLayerRestore: handleLayerRestore,
+    onLayerRestore: restoreLayers,
   });
 
   const handlePresetSelect = useCallback(
@@ -411,6 +412,8 @@ export default function Home() {
 
   const handleLocationSelect = useCallback(
     (lng: number, lat: number, zoom: number) => {
+      const map = mapRef.current?.getMap();
+      if (map) releaseLocate(map);
       mapRef.current?.flyTo({
         center: [lng, lat],
         zoom,
@@ -424,12 +427,17 @@ export default function Home() {
 
   const handleHotSpotSelect = useCallback(
     (hotspot: HotSpot) => {
+      // Layers first, applied before the flight: the URL sync rewrites the
+      // entry being left with the camera as it is then, and with reduced motion
+      // flyTo is an instant jump.
+      flushSync(() => setLayers(hotspot.layers));
+      const map = mapRef.current?.getMap();
+      if (map) releaseLocate(map);
       mapRef.current?.flyTo({
         center: hotspot.center,
         zoom: hotspot.zoom,
         duration: 2000,
       });
-      setLayers(hotspot.layers);
       setHotSpotPanelOpen(false);
     },
     [setLayers]
@@ -687,7 +695,9 @@ export default function Home() {
     >
       {/* Full-screen map */}
       <CanopyMap
-        ref={mapRef}
+        ref={attachMap}
+        initialCamera={initialCamera}
+        onLocate={recordFix}
         enabledLayers={enabledLayers}
         yearFilter={timeline.yearFilter}
         classFilters={classFilters}
@@ -1064,19 +1074,7 @@ export default function Home() {
         href={`mailto:opencanopymap@gmail.com?subject=${encodeURIComponent("Bug Report — OpenCanopy")}`}
         onClick={(e) => {
           e.preventDefault();
-          const map = mapRef.current?.getMap();
-          const center = map?.getCenter();
-          const zoom = map?.getZoom();
-          const body = [
-            "Describe the issue:",
-            "",
-            "---",
-            `Map: ${center ? `${center.lat.toFixed(4)}, ${center.lng.toFixed(4)}` : "unknown"} @ z${zoom?.toFixed(1) ?? "?"}`,
-            `Layers: ${enabledLayers.join(", ") || "none"}`,
-            `Preset: ${activePreset || "none"}`,
-            `UA: ${navigator.userAgent}`,
-            `URL: ${window.location.href}`,
-          ].join("\n");
+          const body = getBugReportBody();
           window.location.href = `mailto:opencanopymap@gmail.com?subject=${encodeURIComponent("Bug Report — OpenCanopy")}&body=${encodeURIComponent(body)}`;
         }}
         className="fixed bottom-14 right-3 z-10 flex items-center justify-center w-11 h-11 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-zinc-500 hover:text-zinc-200 hover:bg-black/80 transition-colors focus-visible:ring-2 focus-visible:ring-white/30"

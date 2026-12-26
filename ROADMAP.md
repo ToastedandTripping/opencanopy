@@ -221,14 +221,13 @@ Plan `.claude/plans/2026-11-datalayer-public-path.md` (Out of scope, Amendment A
 - **WfsLayers' stale closure** (the R1-05 race on the WFS path; reads `visible` from its add effect's closure). No WFS-only layer is mounted on /map.
 - **A WFS-only layer's in-flight fetch writes its status after the layer is hidden** (Razor N2). Not public.
 - **No red test for WfsLayers' readiness, the terrain block, or the five cleanup cancels** (Razor N1). Terrain is the one production-visible behaviour here without a test.
-- **The year is written twice at mount when the style is already parsed** (Razor N3). MapLibre ignores the repeat; one extra log line.
+- **The year is written twice at mount when the style is already parsed**. MapLibre ignores the repeat; one extra log line.
 - **`updateRasterBeforeId` serializes the whole style on every `styledata`** in each DataLayer (Razor N5; unmeasured). The old code did the same once the map was loaded; it now also does it while tiles load.
 
 ### Deferred from react-map-gl-813 (2026-11-10)
 
 Plan `.claude/plans/2026-11-react-map-gl-813.md`; Razor review `~/marvin/state/relay/react-map-gl-813-razor-review-b1.md` (NOTEs, parked under the fix-loop rule).
-- **The URL hash does not follow the camera on a fresh /map visit** (M1a, "subscribe the URL sync once the map exists"): `useMapState` reads the map handle once, before the async map exists, and never subscribes to `moveend`. Not fixed by 8.1.3; measured empty before and after.
-- **A shared deep link can snap the camera late** (M1a): the deep-link `flyTo` runs only once /map re-renders after the map exists (CanopyMap's dep-less `useImperativeHandle`); on 8.1.3 it completes, so a visitor who pans first and then opens a panel is moved to the link's camera.
+- **Closed by map-arrival release A**: the URL hash not following the camera on a fresh /map visit, and the shared deep link snapping the camera late. The URL sync now subscribes when the map appears, and the hash camera goes to the map's constructor.
 - **The guard test sees only `.transform` property reads in one dist file** (Razor N1): a destructured or bracket read would pass it.
 - **Console errors from the now-live `moveend` WFS reload are not counted by the live checks** (Razor N3; WFS-only layers, none public).
 - **CI's guard reports after deploy and cannot block one** (Razor N4; pre-existing: Netlify deploys on push).
@@ -242,6 +241,14 @@ Plan `.claude/plans/2026-11-small-routed-fixes.md`; Razor review `~/marvin/state
 - **Cache-hit lead** (critic r1): a cached response can be returned while a fresher request for the same layer is debounced. Not reproduced; WFS-only.
 - **The screenshot spec still skips when the map is not found** (`e2e/screenshots/screenshot-regression.spec.ts`, "layer isolation", around `:200`): same class as the audit:live skips removed here.
 - **Razor notes** N2 (two equivalent over-guard mutants survive), N3 (the DataLayer AbortError test pins "not error", not the resulting status), N4 (the fish-streams check hard-codes the production origin).
+
+### Deferred from map-arrival
+
+- **Removing the `defaultEnabled` flags** (release B turns the default into the Overview preset): every flag is `false` today and removing them touches the layer type and five test files, so it is not worth carrying in that release.
+- **A link shared with every layer off opens on the default for the recipient** (matters once release B makes the default non-empty): the link carries no `layers=`. Parked with VIEWSTATE, which owns what a link carries.
+- **A search made while locate is still waiting for its first fix is pulled back by that fix** (also after a transient position error): MapLibre drops follow mode only from its locked state, and the only other call it offers, `trigger()`, turns the control off.
+- **What a visitor changes before the map exists is dropped from it**: Back before the map appears builds it at the old camera, and a chip tapped then is shown and stored but not written to the address. Main drops the push too; the window is short.
+- **Two Discover picks with the same layers leave one history step**: a push depends on the layers only, so Back skips the first pick.
 
 ### Deferred from measure-fix (2026-11-11)
 

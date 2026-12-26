@@ -7,8 +7,16 @@ import {
   DEFAULT_ZOOM,
   DEFAULT_PITCH,
   DEFAULT_BEARING,
+  INITIAL_VIEW_STATE,
 } from "@/lib/mapConfig";
-import { resolveInitialLayers, computeActivePreset, validateLayerIds, resolveAliases } from "@/hooks/useLayerState";
+import {
+  resolveInitialLayers,
+  resolveAddressLayers,
+  computeActivePreset,
+  validateLayerIds,
+  resolveAliases,
+} from "@/hooks/useLayerState";
+import { releaseLocate } from "@/lib/map/release-locate";
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -24,6 +32,8 @@ export interface ParsedMapState {
 
 interface UseMapStateOptions {
   mapRef: React.RefObject<MapRef | null>;
+  /** The same handle in state, so the URL sync subscribes when the map appears. */
+  map: MapRef | null;
   enabledLayers: string[];
   activePreset: string | null;
   onLayerRestore?: (layers: string[], preset: string | null) => void;
@@ -78,12 +88,99 @@ export function parseHash(): ParsedMapState {
   }
 }
 
+/**
+ * The camera a page opens on. The hash's camera is used only when `lat` and
+ * `lng` are both present and finite and `lat` is within -90..90; otherwise the
+ * whole default camera, zoom included, so `#z=10&layers=parks` still opens on
+ * the province. Server render: the default.
+ */
+export function readHashCamera(): typeof INITIAL_VIEW_STATE {
+  if (typeof window === "undefined") return INITIAL_VIEW_STATE;
+
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const lat = parseFloat(params.get("lat") || "");
+  const lng = parseFloat(params.get("lng") || "");
+  if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90) {
+    return INITIAL_VIEW_STATE;
+  }
+
+  const { zoom, pitch, bearing } = parseHash();
+  return { longitude: lng, latitude: lat, zoom, pitch, bearing };
+}
+
+// ─── Written positions ───────────────────────────────────────
+
+/** How close (degrees) to the located place a written position is still coarse. */
+const LOCATED_RADIUS_DEG = 0.02;
+
+type Position = { lat: number; lng: number };
+
+/** What is known about where "locate me" has been. */
+interface LocateState {
+  /** A locate flight is in the air: it is heading for the visitor. */
+  inFlight: boolean;
+  /** Where the last locate move came to rest. */
+  landed: Position | null;
+  /** The last position the control reported, wherever the camera went. */
+  fix: Position | null;
+}
+
+/**
+ * The coordinates every writer of a position gives (address bar, history,
+ * Copy link, bug report): two decimals, about 1 km, while a locate flight is in
+ * the air or the centre is within 0.02 degrees of where locate last put the
+ * camera or last found the visitor, else four.
+ */
+function writtenPosition(center: Position, locate: LocateState) {
+  const coarse =
+    locate.inFlight ||
+    [locate.landed, locate.fix].some(
+      (place) =>
+        place !== null &&
+        Math.abs(center.lat - place.lat) <= LOCATED_RADIUS_DEG &&
+        Math.abs(center.lng - place.lng) <= LOCATED_RADIUS_DEG
+    );
+  const places = coarse ? 2 : 4;
+  return { lat: center.lat.toFixed(places), lng: center.lng.toFixed(places) };
+}
+
+/** MapLibre tags the locate button's own moves. */
+function isLocateMove(event?: object): boolean {
+  return !!event && "geolocateSource" in event && !!event.geolocateSource;
+}
+
+/** The body of the "report a bug" mail. */
+export function bugReportBody({
+  camera,
+  layers,
+  preset,
+  userAgent,
+  url,
+}: {
+  camera: { lat: string; lng: string; zoom: number } | null;
+  layers: string[];
+  preset: string | null;
+  userAgent: string;
+  url: string;
+}): string {
+  return [
+    "Describe the issue:",
+    "",
+    "---",
+    `Map: ${camera ? `${camera.lat}, ${camera.lng}` : "unknown"} @ z${camera?.zoom.toFixed(1) ?? "?"}`,
+    `Layers: ${layers.join(", ") || "none"}`,
+    `Preset: ${preset || "none"}`,
+    `UA: ${userAgent}`,
+    `URL: ${url}`,
+  ].join("\n");
+}
+
 // ─── URL Encoding ────────────────────────────────────────────
 
 /** Build the hash string from current state */
 function buildHash(
-  lat: number,
-  lng: number,
+  lat: string,
+  lng: string,
   zoom: number,
   pitch: number,
   bearing: number,
@@ -91,8 +188,8 @@ function buildHash(
   preset: string | null
 ): string {
   const parts: string[] = [
-    `lat=${lat.toFixed(4)}`,
-    `lng=${lng.toFixed(4)}`,
+    `lat=${lat}`,
+    `lng=${lng}`,
     `z=${zoom.toFixed(1)}`,
   ];
 
@@ -118,151 +215,167 @@ function buildHash(
 
 // ─── Hook ────────────────────────────────────────────────────
 
+const layerKey = (layers: string[], preset: string | null) =>
+  layers.join(",") + "|" + (preset || "");
+
 /**
  * Manages bidirectional sync between the map state and the URL hash.
  *
  * URL format:
  *   #lat=50.15&lng=-124.21&z=12&layers=forest-age,cutblocks&preset=threats
  *
- * - On mount: parses URL hash, applies initial position via flyTo
+ * - On mount: nothing moves. The page gives the hash camera to the map's
+ *   constructor (`readHashCamera`)
  * - On map move: updates URL with replaceState (no history entries)
- * - On layer/preset change: updates URL with pushState (back-navigable)
+ * - On layer/preset change: rewrites the entry being left, then pushState
+ * - On Back/Forward: restores the address's camera and layers, pushes nothing
  * - Debounces map-move URL updates by 200ms
  */
 export function useMapState({
   mapRef,
+  map,
   enabledLayers,
   activePreset,
   onLayerRestore,
 }: UseMapStateOptions) {
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastLayerHash = useRef<string>("");
+  // The layers the current history entry was showing.
+  const shown = useRef<{ layers: string[]; preset: string | null }>({
+    layers: [],
+    preset: null,
+  });
+  const locate = useRef<LocateState>({ inFlight: false, landed: null, fix: null });
+  const mountedPath = useRef<string | null>(null);
 
-  // On mount: if URL has position params, fly to them
+  /** Still on the path /map was mounted at, so the address is ours to write. */
+  const onMountedPath = useCallback(
+    () => window.location.pathname === mountedPath.current,
+    []
+  );
+
+  /** Feed the control's `geolocate` event here. */
+  const recordFix = useCallback((fix: Position) => {
+    locate.current.fix = fix;
+  }, []);
+
+  const hashFor = useCallback(
+    (
+      instance: ReturnType<MapRef["getMap"]>,
+      layers: string[],
+      preset: string | null
+    ) => {
+      const { lat, lng } = writtenPosition(instance.getCenter(), locate.current);
+      return buildHash(
+        lat,
+        lng,
+        instance.getZoom(),
+        instance.getPitch(),
+        instance.getBearing(),
+        layers,
+        preset
+      );
+    },
+    []
+  );
+
+  // Update URL on map move (replaceState, debounced). Keyed on the map handle:
+  // the map appears after the page's first render.
   useEffect(() => {
-    const parsed = parseHash();
-    const hasPosition =
-      window.location.hash.includes("lat=") &&
-      window.location.hash.includes("lng=");
+    const instance = map?.getMap();
+    if (!instance) return;
 
-    if (!hasPosition) return;
+    const handleStart = (event?: object) => {
+      if (isLocateMove(event)) locate.current.inFlight = true;
+    };
 
-    // Wait for the map, then fly to the URL position. This used to poll
-    // 20 × 100 ms and "give up silently" — on any load slower than ~2 s (cold
-    // cache, mobile) the deep-link camera was dropped while `layers=` still
-    // applied, so shared links and the landing-page CTA landed on the default
-    // province view (visual audit 2026-08-22, P1). Now: poll until the map
-    // ref exists — 10 Hz for the first 10 s, then 2 Hz, giving up only after
-    // 120 s (a map that never mounts: error boundary, no WebGL) or unmount.
-    //
-    // One fly is enough. MapLibre honours flyTo({duration:0}) any time after
-    // construction: the style only overrides the camera on `style.load` when
-    // the transform is still `unmodified` (maplibre map.ts ~830), and
-    // INITIAL_VIEW_STATE already modified it. A re-fly on `load` was tried and
-    // removed: `load` fires seconds later on slow devices and flyTo calls
-    // stop() first, which would yank the camera back over the user's first pan.
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const startedAt = Date.now();
-    const tryFly = () => {
-      if (cancelled) return;
-      const handle = mapRef.current;
-      if (!handle) {
-        const elapsed = Date.now() - startedAt;
-        if (elapsed > 120_000) return;
-        timer = setTimeout(tryFly, elapsed > 10_000 ? 500 : 100);
-        return;
+    const handleMove = (event?: object) => {
+      // Any move coming to rest ends the flight, one cut short by a drag too.
+      // Record the place before the debounce, which a following move cancels.
+      locate.current.inFlight = false;
+      if (isLocateMove(event)) {
+        const { lat, lng } = instance.getCenter();
+        locate.current.landed = { lat, lng };
       }
-      handle.flyTo({
-        center: [parsed.lng, parsed.lat],
-        zoom: parsed.zoom,
-        pitch: parsed.pitch,
-        bearing: parsed.bearing,
-        duration: 0, // Instant on initial load
-      });
-    };
 
-    // Small delay to let map initialize
-    timer = setTimeout(tryFly, 200);
-    return () => {
-      // Also what makes a StrictMode double-invoke safe: the first run is
-      // cancelled before its 200 ms timer fires, so exactly one fly happens.
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [mapRef]);
-
-  // Update URL on map move (replaceState, debounced)
-  useEffect(() => {
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-
-    const handleMove = () => {
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
 
       debounceTimer.current = setTimeout(() => {
-        const center = map.getCenter();
-        const zoom = map.getZoom();
-        const pitch = map.getPitch();
-        const bearing = map.getBearing();
-
-        const hash = buildHash(
-          center.lat,
-          center.lng,
-          zoom,
-          pitch,
-          bearing,
-          enabledLayers,
-          activePreset
+        // A move can end after Back has left for the landing page.
+        if (!onMountedPath()) return;
+        window.history.replaceState(
+          null,
+          "",
+          `#${hashFor(instance, enabledLayers, activePreset)}`
         );
-
-        window.history.replaceState(null, "", `#${hash}`);
       }, 200);
     };
 
-    map.on("moveend", handleMove);
+    instance.on("movestart", handleStart);
+    instance.on("moveend", handleMove);
 
     return () => {
-      map.off("moveend", handleMove);
+      instance.off("movestart", handleStart);
+      instance.off("moveend", handleMove);
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
     };
-  }, [mapRef, enabledLayers, activePreset]);
+  }, [map, enabledLayers, activePreset, hashFor, onMountedPath]);
+
+  // The path /map is served at. Read in an effect: on a client-side arrival
+  // Next writes the new address only when the page commits.
+  useEffect(() => {
+    mountedPath.current = window.location.pathname;
+  }, []);
 
   // Restore map + layer state when browser back/forward is used
   useEffect(() => {
     const handlePopState = () => {
+      // Back to the landing page fires this too, while /map is still mounted.
+      const ours = onMountedPath();
+      // Release the locate button first: the jump it takes is itself a move.
+      const instance = mapRef.current?.getMap();
+      if (ours && instance) releaseLocate(instance);
+      // A write still pending, the jump's included, belongs to the entry left.
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      if (!ours) return;
+
+      const camera = readHashCamera();
+      mapRef.current?.flyTo({
+        center: [camera.longitude, camera.latitude],
+        zoom: camera.zoom,
+        pitch: camera.pitch,
+        bearing: camera.bearing,
+        duration: 500,
+      });
+
+      if (!onLayerRestore) return;
+      // Set the baseline to what is about to be restored, so the restore
+      // itself pushes nothing.
+      const layers = resolveAddressLayers();
+      const preset = computeActivePreset(layers);
+      lastLayerHash.current = layerKey(layers, preset);
+      shown.current = { layers, preset };
+      // A bare `#preset=` hash (no `layers=`) used to restore nothing here
+      // (visual audit 2026-08-22, P8). Ids are validated so an all-invalid
+      // `layers=` list becomes [] and the preset fallback engages, the same
+      // resolution the initial load applies to the same URL.
       const parsed = parseHash();
-      const map = mapRef.current;
-      if (map) {
-        map.flyTo({
-          center: [parsed.lng, parsed.lat],
-          zoom: parsed.zoom,
-          pitch: parsed.pitch,
-          bearing: parsed.bearing,
-          duration: 500,
-        });
-      }
-      // A bare `#preset=` hash (no `layers=`) used to restore nothing here —
-      // the gate only looked at layers (visual audit 2026-08-22, P8). The
-      // restore handler already falls back to the preset when layers is empty.
-      // Validate ids here so an all-invalid `layers=` list becomes [] and the
-      // handler's preset fallback engages — the same resolution the initial
-      // load path (parseLayersFromHash) applies to the same URL.
-      if ((parsed.layers || parsed.preset) && onLayerRestore) {
-        onLayerRestore(validateLayerIds(resolveAliases(parsed.layers ?? [])), parsed.preset);
-      }
+      onLayerRestore(
+        validateLayerIds(resolveAliases(parsed.layers ?? [])),
+        parsed.preset
+      );
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [mapRef, onLayerRestore]);
+  }, [mapRef, onLayerRestore, onMountedPath]);
 
   // Update URL on layer/preset change (pushState for back-nav)
   useEffect(() => {
-    const layerKey = enabledLayers.join(",") + "|" + (activePreset || "");
+    const key = layerKey(enabledLayers, activePreset);
 
     // First run: seed the baseline from the URL/storage-resolved initial layers,
     // NOT the pre-hydration default. useLayerState hydrates layers in a post-mount
@@ -270,60 +383,61 @@ export function useMapState({
     // render matches the baseline and does NOT push a spurious history entry.
     // Without this, opening a shared "#layers=" link traps the Back button.
     if (!lastLayerHash.current) {
-      const initial = resolveInitialLayers();
-      lastLayerHash.current =
-        initial.join(",") + "|" + (computeActivePreset(initial) || "");
+      const layers = resolveInitialLayers();
+      const preset = computeActivePreset(layers);
+      lastLayerHash.current = layerKey(layers, preset);
+      shown.current = { layers, preset };
       return;
     }
 
-    if (layerKey === lastLayerHash.current) return;
-    lastLayerHash.current = layerKey;
+    if (key === lastLayerHash.current) return;
+    lastLayerHash.current = key;
+    const left = shown.current;
+    shown.current = { layers: enabledLayers, preset: activePreset };
 
-    const map = mapRef.current?.getMap();
-    if (!map) return;
+    const instance = mapRef.current?.getMap();
+    if (!instance || !onMountedPath()) return;
 
-    const center = map.getCenter();
-    const zoom = map.getZoom();
-    const pitch = map.getPitch();
-    const bearing = map.getBearing();
-
-    const hash = buildHash(
-      center.lat,
-      center.lng,
-      zoom,
-      pitch,
-      bearing,
-      enabledLayers,
-      activePreset
+    // Rewrite the entry being left with what it was showing, so Back returns to
+    // that and not to a guess, then push the new state.
+    window.history.replaceState(
+      null,
+      "",
+      `#${hashFor(instance, left.layers, left.preset)}`
     );
-
-    window.history.pushState(null, "", `#${hash}`);
-  }, [enabledLayers, activePreset, mapRef]);
+    window.history.pushState(
+      null,
+      "",
+      `#${hashFor(instance, enabledLayers, activePreset)}`
+    );
+  }, [enabledLayers, activePreset, mapRef, hashFor, onMountedPath]);
 
   /** Get the full shareable URL with current state */
   const getShareUrl = useCallback((): string => {
-    const map = mapRef.current?.getMap();
-    if (!map) {
+    const instance = mapRef.current?.getMap();
+    if (!instance) {
       return window.location.href;
     }
 
-    const center = map.getCenter();
-    const zoom = map.getZoom();
-    const pitch = map.getPitch();
-    const bearing = map.getBearing();
+    return `${window.location.origin}${window.location.pathname}#${hashFor(instance, enabledLayers, activePreset)}`;
+  }, [mapRef, enabledLayers, activePreset, hashFor]);
 
-    const hash = buildHash(
-      center.lat,
-      center.lng,
-      zoom,
-      pitch,
-      bearing,
-      enabledLayers,
-      activePreset
-    );
-
-    return `${window.location.origin}${window.location.pathname}#${hash}`;
+  /** The "report a bug" mail body for what is on screen. */
+  const getBugReportBody = useCallback((): string => {
+    const instance = mapRef.current?.getMap();
+    return bugReportBody({
+      camera: instance
+        ? {
+            ...writtenPosition(instance.getCenter(), locate.current),
+            zoom: instance.getZoom(),
+          }
+        : null,
+      layers: enabledLayers,
+      preset: activePreset,
+      userAgent: navigator.userAgent,
+      url: window.location.href,
+    });
   }, [mapRef, enabledLayers, activePreset]);
 
-  return { getShareUrl };
+  return { getShareUrl, getBugReportBody, recordFix };
 }
