@@ -6,7 +6,8 @@
  *      minZoom=4, maxZoom=12
  *   2. Check bounds cover BC (-140 to -113 lon, 48 to 61 lat — approximate)
  *   3. Check file size > 500MB
- *   4. Read PMTiles metadata — verify all expected vector layers are present
+ *   4. Read PMTiles metadata — verify all expected vector layers are present,
+ *      and no others
  *
  * All checks are logged as PASS/FAIL. Exits with code 1 if any check fails.
  *
@@ -242,6 +243,15 @@ async function main(): Promise<void> {
         layerPresent ? "present" : "MISSING"
       ));
     }
+
+    // The archive is public, so a layer outside the list fails the build too.
+    const extra = layerNames.filter((name) => !EXPECTED_LAYERS.includes(name));
+    results.push(check(
+      "No unlisted layers",
+      extra.length === 0,
+      "none",
+      extra.length === 0 ? "none" : extra.join(", ")
+    ));
 
     await source.close();
   } catch (err) {

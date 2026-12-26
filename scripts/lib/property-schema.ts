@@ -55,7 +55,7 @@ export const KNOWN_COMPANY_IDS = [
 // ── Unified property schema ──────────────────────────────────────────────────
 
 /**
- * Complete property rules for all 12 OpenCanopy source layers.
+ * Complete property rules for every OpenCanopy source layer.
  *
  * Properties marked `signature: true` are the ones checked by the A3 presence
  * test (quick sanity check that tippecanoe preserved key properties).
@@ -82,51 +82,6 @@ export const LAYER_PROPERTIES: Record<string, Record<string, PropertyRule>> = {
   "parks": {
     name: { required: true, type: "string", signature: true },
     designation: { required: false, type: "string" },
-  },
-
-  "conservancies": {
-    name: { required: true, type: "string", signature: true },
-  },
-
-  "ogma": {
-    OGMA_TYPE: { required: false, type: "string", signature: true },
-    LANDSCAPE_UNIT_NAME: { required: false, type: "string" },
-  },
-
-  "wildlife-habitat-areas": {
-    COMMON_SPECIES_NAME: { required: false, type: "string", signature: true },
-    HABITAT_AREA_ID: { required: false, type: "number", min: 0, max: 99999999 },
-  },
-
-  "ungulate-winter-range": {
-    SPECIES_1: { required: false, type: "string", signature: true },
-    UWR_TAG: { required: false, type: "string" },
-  },
-
-  "community-watersheds": {
-    CW_NAME: { required: true, type: "string", signature: true },
-    AREA_HA: { required: false, type: "number", min: 0, max: 1000000 },
-  },
-
-  "mining-claims": {
-    TENURE_TYPE_DESCRIPTION: { required: true, type: "string", signature: true },
-    OWNER_NAME: { required: false, type: "string" },
-    TENURE_STATUS: { required: false, type: "string" },
-  },
-
-  "forestry-roads": {
-    ROAD_SECTION_NAME: { required: false, type: "string", signature: true },
-    CLIENT_NAME: { required: false, type: "string" },
-  },
-
-  "conservation-priority": {
-    TAP_CLASSIFICATION_LABEL: { required: false, type: "string", signature: true },
-    LANDSCAPE_UNIT_NAME: { required: false, type: "string" },
-    ANCIENT_FOREST_IND: { required: false, type: "string" },
-    PRIORITY_BIG_TREED_OG_IND: { required: false, type: "string" },
-    BGC_LABEL: { required: false, type: "string" },
-    FIELD_VERIFIED_IND: { required: false, type: "string" },
-    FEATURE_AREA_SQM: { required: false, type: "number", min: 0, max: 100000000000 },
   },
 };
 

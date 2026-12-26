@@ -58,13 +58,8 @@ export const ZOOMS = {
 
 // ── Layer groups ─────────────────────────────────────────────────────────────
 
-/**
- * Polygon layers — excludes forestry-roads (lines) and conservation-priority
- * (detail tier only, sparse). Used by spatial and geometry precision audits.
- */
-export const POLYGON_LAYERS = EXPECTED_SOURCE_LAYERS.filter(
-  (l) => l !== "forestry-roads" && l !== "conservation-priority"
-) as string[];
+/** Polygon layers, for the spatial and geometry precision audits: all of them. */
+export const POLYGON_LAYERS: string[] = [...EXPECTED_SOURCE_LAYERS];
 
 // ── Thresholds ───────────────────────────────────────────────────────────────
 

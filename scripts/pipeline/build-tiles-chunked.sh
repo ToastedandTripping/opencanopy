@@ -48,20 +48,9 @@ ATTR_FLAGS=(
   --attribute-type=PLANNED_GROSS_BLOCK_AREA:float
 )
 
-LAYERS=(
-  forest-age
-  parks
-  conservancies
-  tenure-cutblocks
-  fire-history
-  ogma
-  wildlife-habitat-areas
-  ungulate-winter-range
-  community-watersheds
-  mining-claims
-  forestry-roads
-  conservation-priority
-)
+# The public archive's layers, from the one list the registry and audits share.
+LAYER_LIST=$(node -p 'require("./src/lib/layers/archive-layers.json").join("\n")')
+mapfile -t LAYERS <<<"$LAYER_LIST"
 
 echo "=== OpenCanopy Chunked Tile Build ===" | tee "$LOG"
 echo "Start: $(date)" | tee -a "$LOG"
@@ -128,8 +117,10 @@ if [ "$FAILED" -gt 0 ]; then
 fi
 
 MISSING=()
+CHUNKS=()
 for LAYER in "${LAYERS[@]}"; do
   [ -f "$CHUNKS_DIR/$LAYER.pmtiles" ] || MISSING+=("$LAYER")
+  CHUNKS+=("$CHUNKS_DIR/$LAYER.pmtiles")
 done
 if [ "${#MISSING[@]}" -gt 0 ]; then
   echo "  Missing chunks: ${MISSING[*]}" | tee -a "$LOG"
@@ -138,9 +129,10 @@ if [ "${#MISSING[@]}" -gt 0 ]; then
 fi
 
 echo "=== Merging with tile-join ===" | tee -a "$LOG"
+# Only the listed chunks: the directory may still hold files from older builds.
 # -pk: no tile size limit — prevents silent tile omission when merged layers exceed 500K
 nice -n 19 tile-join -o "$OUTPUT" --force -pk \
-  "$CHUNKS_DIR"/*.pmtiles \
+  "${CHUNKS[@]}" \
   2>&1 | tee -a "$LOG"
 
 SIZE=$(du -h "$OUTPUT" | cut -f1)

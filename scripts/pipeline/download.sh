@@ -2,9 +2,9 @@
 # download.sh — Phase 1 of the OpenCanopy rebuild pipeline
 #
 # Downloads VRI as bulk FGDB + converts via ogr2ogr.
-# Downloads 11 other layers directly from BC WFS using ogr2ogr pagination.
+# Downloads the other 3 public-archive layers directly from BC WFS using ogr2ogr pagination.
 #
-# Output: data/downloads/{layer}-raw.ndjson for all 12 layers
+# Output: data/downloads/vri-raw.ndjson and {layer}-raw.ndjson for the other 3
 #
 # Usage:
 #   bash scripts/pipeline/download.sh
@@ -98,7 +98,7 @@ download_wfs() {
   # OGR_WFS_PAGE_SIZE=10000 matches BC WFS server CountDefault=10000.
   # ogr2ogr WFS driver handles pagination automatically (requires GDAL >= 3.8.4).
   # SORTBY=OBJECTID in the URL enables pagination for layers without a registered
-  # primary key (e.g. cutblocks, fire history, forestry roads).
+  # primary key (e.g. cutblocks, fire history).
   if OGR_WFS_PAGE_SIZE=10000 ogr2ogr -f GeoJSONSeq "$OUTPUT_TMP" \
     "$WFS_URL" "pub:${TYPE_NAME}" \
     -t_srs EPSG:4326 \
@@ -128,14 +128,6 @@ echo ""
 download_wfs "tenure-cutblocks"       "WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW"
 download_wfs "fire-history"           "WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_FIRE_POLYS_SP"
 download_wfs "parks"                  "WHSE_TANTALIS.TA_PARK_ECORES_PA_SVW"
-download_wfs "conservancies"          "WHSE_TANTALIS.TA_CONSERVANCY_AREAS_SVW"
-download_wfs "ogma"                   "WHSE_LAND_USE_PLANNING.RMP_OGMA_LEGAL_CURRENT_SVW"
-download_wfs "wildlife-habitat-areas" "WHSE_WILDLIFE_MANAGEMENT.WCP_WILDLIFE_HABITAT_AREA_POLY"
-download_wfs "ungulate-winter-range"  "WHSE_WILDLIFE_MANAGEMENT.WCP_UNGULATE_WINTER_RANGE_SP"
-download_wfs "community-watersheds"   "WHSE_WATER_MANAGEMENT.WLS_COMMUNITY_WS_PUB_SVW"
-download_wfs "mining-claims"          "WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW"
-download_wfs "forestry-roads"         "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW"
-download_wfs "conservation-priority"  "WHSE_FOREST_VEGETATION.OGSR_PRIORITY_DEF_AREA_CUR_SP"
 
 echo ""
 echo "=== Download Complete ==="

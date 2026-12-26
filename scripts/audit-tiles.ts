@@ -9,7 +9,7 @@
  *   npx tsx scripts/audit-tiles.ts --output audit-results.json
  *
  * Checks:
- *   A1: Source layer verification (all 12 expected layers exist in PMTiles)
+ *   A1: Source layer verification (all expected layers exist in PMTiles)
  *   A2: Feature count reconciliation (center tile at z7 and z10 per layer)
  *   A3: Property preservation (sample 100 features, verify props survive tiling)
  *   A4: Large feature detection (tenure-cutblocks >2000ha should exist but be filtered)
@@ -48,14 +48,6 @@ const LAYER_CENTER_POINTS: Record<string, { lat: number; lon: number }> = {
   "tenure-cutblocks": { lat: 54.0, lon: -124.0 },
   "fire-history": { lat: 52.0, lon: -121.0 },
   parks: { lat: 49.5, lon: -123.5 },
-  conservancies: { lat: 55.0, lon: -128.0 },
-  ogma: { lat: 52.5, lon: -123.0 },
-  "wildlife-habitat-areas": { lat: 53.0, lon: -122.5 },
-  "ungulate-winter-range": { lat: 54.5, lon: -122.0 },
-  "community-watersheds": { lat: 49.5, lon: -119.5 },
-  "mining-claims": { lat: 56.0, lon: -124.0 },
-  "forestry-roads": { lat: 53.5, lon: -123.0 },
-  "conservation-priority": { lat: 52.0, lon: -124.0 },
 };
 
 // ── TileAudit class ───────────────────────────────────────────────────────────
@@ -145,7 +137,7 @@ class TileAudit {
       // Empty/corrupt PMTiles -- all expected layers are missing
       for (const expected of EXPECTED_SOURCE_LAYERS) {
         results.push({
-          check: `A1: All 12 expected source layers present`,
+          check: `A1: All expected source layers present`,
           status: "FAIL",
           message: `Layer "${expected}" missing: PMTiles metadata returned no vector_layers (empty or corrupt file).`,
           details: { missing: expected },
@@ -161,14 +153,14 @@ class TileAudit {
 
       if (missing.length > 0) {
         results.push({
-          check: "A1: All 12 expected source layers present",
+          check: "A1: All expected source layers present",
           status: "FAIL",
           message: `Missing ${missing.length} source layer(s) from PMTiles metadata.`,
           details: { missing, found: [...foundLayers] },
         });
       } else {
         results.push({
-          check: "A1: All 12 expected source layers present",
+          check: "A1: All expected source layers present",
           status: "PASS",
           message: `All ${EXPECTED_SOURCE_LAYERS.length} expected source layers found in metadata.`,
         });
@@ -296,8 +288,7 @@ class TileAudit {
     for (const layerName of EXPECTED_SOURCE_LAYERS) {
       // Signature properties from unified schema (replaces local EXPECTED_PROPERTIES).
       // Note: parks now uses "name" (tile property) not "PROTECTED_LANDS_NAME" (source field).
-      // Conservancies now uses "name" (tile property) not "CONSERVANCY_AREA_NAME" (source field).
-      // The extractor renames these fields; property-schema reflects the tile reality.
+      // The extractor renames that field; property-schema reflects the tile reality.
       const expectedProps = getSignatureProperties(layerName);
       if (expectedProps.length === 0) continue;
 

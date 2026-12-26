@@ -4,8 +4,8 @@
  * Two spatial checks:
  *
  *   S1: Water body overlap — verifies that land-use polygon features do not
- *       overlap significantly with BC FWA lake polygons. Runs against all 10
- *       polygon layers (excludes forestry-roads).
+ *       overlap significantly with BC FWA lake polygons. Runs against all
+ *       polygon layers.
  *
  *   S2: Forest-age classification consistency — at each of the 36 BC_EXTENDED_GRID
  *       points, reads forest-age tile features and verifies that the `class`

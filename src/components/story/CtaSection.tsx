@@ -70,9 +70,8 @@ export function CtaSection() {
               <span className="text-zinc-300">Forest Tenure (FTEN)</span> records.
               Fire history is from the{" "}
               <span className="text-zinc-300">BC Wildfire Service</span>.
-              Parks, conservancy areas, and conservation priority zones are from{" "}
-              <span className="text-zinc-300">TANTALIS</span> and the{" "}
-              <span className="text-zinc-300">Old Growth Strategic Review</span>.
+              Parks and conservancy areas are from{" "}
+              <span className="text-zinc-300">TANTALIS</span>.
             </p>
             <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
               Nothing is modelled, estimated, or editorially filtered. If the government

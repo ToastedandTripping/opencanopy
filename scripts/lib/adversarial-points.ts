@@ -37,13 +37,13 @@ export interface AdversarialPoint {
 }
 
 /**
- * 9 adversarial test locations covering BC's key conservation, forestry,
- * and resource-management contexts.
+ * 6 adversarial test locations covering BC's key conservation and forestry
+ * contexts.
  *
  * Selection rationale:
  * - Mix of presence checks (we know data must be here) and absence checks
  *   (we know data must NOT be here -- e.g. water body for forest age)
- * - Covers all major layer types in the OpenCanopy archive
+ * - Covers every layer in the OpenCanopy archive
  * - Real high-stakes locations where data errors would matter most
  */
 export const ADVERSARIAL_POINTS: AdversarialPoint[] = [
@@ -64,15 +64,6 @@ export const ADVERSARIAL_POINTS: AdversarialPoint[] = [
     expectedValue: /./,   // any non-empty value -- active cutblocks exist here
     propertyKey: "company_id",
     description: "Active cutblocks must be present in Fairy Creek watershed",
-  },
-  {
-    name: "Great Bear Rainforest",
-    lat: 52.5,
-    lon: -128.2,
-    layer: "conservancies",
-    expectedValue: /./,   // any value -- conservancy boundary must exist
-    propertyKey: "name",
-    description: "Conservancy boundary must be present in Great Bear Rainforest",
   },
   {
     name: "Revelstoke Logging Area",
@@ -100,24 +91,6 @@ export const ADVERSARIAL_POINTS: AdversarialPoint[] = [
     expectedValue: { gt: 2019 }, // FIRE_YEAR should be ~2021
     propertyKey: "FIRE_YEAR",
     description: "Fire history must show FIRE_YEAR ~2021 near Lytton",
-  },
-  {
-    name: "Highland Valley Mine",
-    lat: 50.48,
-    lon: -121.05,
-    layer: "mining-claims",
-    expectedValue: /./,   // any value -- mining tenure exists here
-    propertyKey: "TENURE_TYPE_DESCRIPTION",
-    description: "Mining tenure must be present at Highland Valley copper mine",
-  },
-  {
-    name: "Vancouver Watershed",
-    lat: 49.41,
-    lon: -122.9,
-    layer: "community-watersheds",
-    expectedValue: /./,   // watershed name present
-    propertyKey: "CW_NAME",
-    description: "Watershed name must be present in Greater Vancouver watershed",
   },
   {
     name: "Strathcona Provincial Park",

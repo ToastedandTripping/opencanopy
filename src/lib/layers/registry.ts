@@ -7,7 +7,7 @@ import {
 import { R2_PUBLIC_BASE, FOREST_AGE_RASTER_URL, FOREST_AGE_CLASS_RASTER_URL } from "@/lib/r2-config";
 import FOREST_AGE_PALETTE from "@/lib/layers/forest-age-palette.json";
 
-export const PMTILES_URL = `pmtiles://${R2_PUBLIC_BASE}/opencanopy-v10.pmtiles`;
+export const PMTILES_URL = `pmtiles://${R2_PUBLIC_BASE}/opencanopy-v11.pmtiles`;
 export const PMTILES_SOURCE_ID = "opencanopy";
 export const PMTILES_MAX_ZOOM = 12;
 
@@ -449,6 +449,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "conservancies",
+    withheld: "No public layer draws it, so it is not in the public tile archive.",
     label: "Conservancy Areas",
     category: "protection",
     description: "BC Conservancy areas with limited resource extraction",
@@ -502,6 +503,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "ogma",
+    withheld: "No public layer draws it, so it is not in the public tile archive.",
     label: "Old Growth Management Areas",
     category: "protection",
     description:
@@ -541,6 +543,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "tap-priority",
+    withheld: "Not among the datasets this site serves, so not in the public tile archive.",
     label: "Conservation Priority Areas",
     category: "protection",
     description: "2.6 million hectares identified by BC's Old Growth Strategic Review as priority for deferral from logging",
@@ -623,6 +626,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "community-watersheds",
+    withheld: "No public layer draws it, so it is not in the public tile archive.",
     label: "Community Watersheds",
     category: "water",
     description:
@@ -707,6 +711,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "wildlife-habitat-areas",
+    withheld: "No public layer draws it, so it is not in the public tile archive.",
     label: "Wildlife Habitat Areas",
     category: "species",
     description:
@@ -747,6 +752,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "ungulate-winter-range",
+    withheld: "No public layer draws it, so it is not in the public tile archive.",
     label: "Ungulate Winter Range",
     category: "species",
     description:
@@ -811,6 +817,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "mining-claims",
+    withheld: "Not among the datasets this site serves, so not in the public tile archive.",
     label: "Mining Claims",
     category: "context",
     description:
@@ -851,6 +858,7 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
 
   {
     id: "forestry-roads",
+    withheld: "Not among the datasets this site serves, so not in the public tile archive.",
     label: "Forestry Roads",
     category: "context",
     description:
@@ -896,7 +904,6 @@ const PUBLIC_LAYER_IDS = new Set([
   "cutblocks",
   "parks",
   "fire-history",
-  "tap-priority",
   "satellite",
 ]);
 

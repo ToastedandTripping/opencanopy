@@ -2,7 +2,8 @@
  * OpenCanopy Pipeline — Phase 4: Build Tiles
  *
  * Archives the current PMTiles, then runs a single tippecanoe invocation
- * over all 12 layers to produce opencanopy.pmtiles.
+ * over the public archive's layers (src/lib/layers/archive-layers.json) to
+ * produce opencanopy.pmtiles.
  *
  * Replaces the old two-tier build (overview + detail + tile-join merge).
  *
@@ -22,6 +23,7 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { validateTileFlags } from "../lib/validate-tile-flags";
+import ARCHIVE_SOURCE_LAYERS from "../../src/lib/layers/archive-layers.json";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -89,26 +91,9 @@ function archiveCurrentTiles(): void {
  * would ship un-water-subtracted tiles.
  */
 function buildLayerInputs(): { name: string; path: string }[] {
-  // Producer-side list. The checker-side copy is EXPECTED_SOURCE_LAYERS in
-  // scripts/lib/bc-sample-grid.ts; verify.ts (Check 8) fails if they drift.
-  const layers = [
-    "forest-age",
-    "parks",
-    "conservancies",
-    "tenure-cutblocks",
-    "fire-history",
-    "ogma",
-    "wildlife-habitat-areas",
-    "ungulate-winter-range",
-    "community-watersheds",
-    "mining-claims",
-    "forestry-roads",
-    "conservation-priority",
-  ];
-
   const inputs: { name: string; path: string }[] = [];
 
-  for (const name of layers) {
+  for (const name of ARCHIVE_SOURCE_LAYERS) {
     const preprocessedPath = resolve(PREPROCESSED_DIR, `${name}.ndjson`);
     const rawPath = resolve(GEOJSON_DIR, `${name}.ndjson`);
 

@@ -21,17 +21,23 @@ decision, tracked in ROADMAP, not an endorsement.)
 renderer needs:
 
 - `source` — WFS endpoint (proxied), raster URL, with attribution
-- `tileSource?` — PMTiles archive + source-layer (`opencanopy-v10.pmtiles`,
+- `tileSource?` — PMTiles archive + source-layer (`opencanopy-v11.pmtiles`,
   max zoom 12, on R2) and optional `minZoom` crash-gate
 - `rasterOverview?` / `rasterOverviewClassUrl?` — pre-rendered PNG tiles
   (z4–z9) for layers too dense for vector rendering at province scale
 - `style` — MapLibre paint, `zoomRange`, legend items, interactivity
 
 Components never special-case a layer id; they interpret the config.
-Only 7 of 18 registry entries are publicly available at runtime
-(`PUBLIC_LAYER_IDS` → `LAYER_REGISTRY_AVAILABLE`); the remaining 11 are
-gated — they exist in the full registry for audit coverage and can be
-re-enabled by adding their id to the public set.
+Only 6 of 18 registry entries are publicly available at runtime
+(`PUBLIC_LAYER_IDS` → `LAYER_REGISTRY_AVAILABLE`); the remaining 12 are
+gated — they exist in the full registry for audit coverage.
+
+The archive is public and carries only what the public map draws: the source
+layers listed in `src/lib/layers/archive-layers.json`, which the tile build,
+`verify.ts` and the audit suite all read. A gated layer whose source layer is
+not on that list is marked `withheld` with the reason, and cannot be made
+public by adding its id alone. The other gated layers can.
+`public-archive.test.ts` holds the registry and the pipeline to the list.
 
 The proxy keeps a mirrored per-layer config (`LAYER_CONFIG` in
 `netlify/edge-functions/wfs-proxy.ts`); `proxy-consistency-audit` guards the
@@ -122,9 +128,9 @@ added the layers) clears it. Nothing else clears a visible layer, so
 WFS-written statuses survive. That recovery clear belongs to the status
 effect, not to the `onRecovered` callback: a clear made from the callback can
 run before React commits the failure's effect, and the stale effect would
-then queue the error over a drawing layer. All six layers share one PMTiles
-source, so one header timeout fails all six, but only visible ones report
-it, and one late header recovers all six. An `addLayer` that throws keeps
+then queue the error over a drawing layer. All five tile-backed public layers
+share one PMTiles source, so one header timeout fails all five, but only
+visible ones report it, and one late header recovers all five. An `addLayer` that throws keeps
 the error. One that MapLibre refuses with an `error` event and no throw (a
 validation failure, a duplicate id, a missing `before` layer) is not
 caught here, and the notice clears. `clearLayerStatus` also cancels that id's pending 250 ms debounced
@@ -160,7 +166,8 @@ Hooks own UI state; URL is the shareable source of truth. On `/map`:
   (URL hash, localStorage, popstate). Only a visitor's action writes storage
   (toggle, preset tap, Discover pick); arrival and Back/Forward never do, and a
   choice equal to the default removes the key. `restoreLayers` is the
-  Back/Forward path.
+  Back/Forward path. An id that is not public, whether named directly or
+  through an alias (`tap-priority`, today), is dropped and the rest are kept.
 - `useMapState` — viewport ↔ URL, history push only on genuine user changes.
   - **The camera is set once, in the first frame.** The page reads it from the
     hash (`readHashCamera`) and gives it to the map's constructor. Nothing
@@ -217,7 +224,7 @@ shell activates.
 
 `scripts/pipeline/`: `download.sh` (bulk FGDB) → `transform.ts` →
 `preprocess.ts` (water subtraction, classing) → `build-tiles.ts`
-(single-pass tippecanoe → PMTiles v10) → `verify.ts`, orchestrated by
+(single-pass tippecanoe → PMTiles v11) → `verify.ts`, orchestrated by
 `rebuild.sh`. Raster overviews come from `scripts/build-raster-tiles.py`
 (rasterio; all themes derive from `src/lib/layers/forest-age-palette.json`,
 the single color authority shared with the TS registry — `color-audit`

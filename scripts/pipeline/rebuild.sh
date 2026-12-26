@@ -2,7 +2,7 @@
 # rebuild.sh — OpenCanopy full pipeline orchestrator
 #
 # Runs all 5 pipeline phases in sequence:
-#   Phase 1: Download (VRI FGDB + 11 WFS layers)
+#   Phase 1: Download (VRI FGDB + 3 WFS layers)
 #   Phase 2: Transform (classify VRI + extract WFS layer properties)
 #   Phase 3: Preprocess (validate + water subtract for forest-age)
 #   Phase 4: Build Tiles (single-pass tippecanoe)

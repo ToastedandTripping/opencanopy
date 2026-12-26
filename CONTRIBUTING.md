@@ -41,6 +41,9 @@ Each layer is a single configuration object in `src/lib/layers/registry.ts`. To 
 4. Add the id to `PUBLIC_LAYER_IDS` in the same file. The UI, URL hydration
    and rendering only ever see `LAYER_REGISTRY_AVAILABLE` (the registry
    filtered by that set); without this step the layer exists but is invisible.
+   A tile-backed public layer also needs its `sourceLayer` in
+   `src/lib/layers/archive-layers.json` and a tile build that carries it; a
+   `withheld` layer can't be made public.
 5. Mirror the layer in the edge function's `LAYER_CONFIG` in
    `netlify/edge-functions/wfs-proxy.ts` (URL, typeName, cqlFilter). The proxy
    cannot import from `src/`, so this is a hand-mirror; `npm test` fails on

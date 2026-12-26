@@ -22,9 +22,9 @@ export const LAYER_PRESETS: LayerPreset[] = [
   {
     id: "protection",
     label: "Old Growth + Parks",
-    description: "Old-growth stands, parks, and priority deferral areas",
+    description: "Old-growth stands and parks",
     icon: "shield",
-    layers: ["old-growth-250", "parks", "tap-priority"],
+    layers: ["old-growth-250", "parks"],
   },
   {
     id: "fire-logging",

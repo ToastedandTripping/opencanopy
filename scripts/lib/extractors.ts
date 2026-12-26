@@ -39,58 +39,6 @@ export const extractParks: PropertyExtractor = (props) => ({
   designation: (props.PROTECTED_LANDS_DESIGNATION ?? "") as string,
 });
 
-export const extractConservancies: PropertyExtractor = (props) => ({
-  name: (props.CONSERVANCY_AREA_NAME ?? "") as string,
-});
-
-export const extractOgma: PropertyExtractor = (props) => ({
-  OGMA_TYPE: props.OGMA_TYPE ?? null,
-  LANDSCAPE_UNIT_NAME: props.LANDSCAPE_UNIT_NAME ?? null,
-});
-
-export const extractWildlifeHabitatAreas: PropertyExtractor = (props) => {
-  let habitatAreaId: number | null = null;
-  if (props.HABITAT_AREA_ID != null) {
-    const coerced = Number(props.HABITAT_AREA_ID);
-    habitatAreaId = isNaN(coerced) ? null : coerced;
-  }
-  return {
-    COMMON_SPECIES_NAME: props.COMMON_SPECIES_NAME ?? null,
-    HABITAT_AREA_ID: habitatAreaId,
-  };
-};
-
-export const extractUngulateWinterRange: PropertyExtractor = (props) => ({
-  SPECIES_1: props.SPECIES_1 ?? null,
-  UWR_TAG: props.UWR_TAG ?? null,
-});
-
-export const extractCommunityWatersheds: PropertyExtractor = (props) => ({
-  CW_NAME: props.CW_NAME ?? null,
-  AREA_HA: props.AREA_HA ?? null,
-});
-
-export const extractMiningClaims: PropertyExtractor = (props) => ({
-  TENURE_TYPE_DESCRIPTION: props.TENURE_TYPE_DESCRIPTION ?? null,
-  OWNER_NAME: props.OWNER_NAME ?? null,
-  TENURE_STATUS: props.TENURE_STATUS ?? null,
-});
-
-export const extractForestryRoads: PropertyExtractor = (props) => ({
-  ROAD_SECTION_NAME: props.ROAD_SECTION_NAME ?? null,
-  CLIENT_NAME: props.CLIENT_NAME ?? null,
-});
-
-export const extractConservationPriority: PropertyExtractor = (props) => ({
-  TAP_CLASSIFICATION_LABEL: props.TAP_CLASSIFICATION_LABEL ?? null,
-  LANDSCAPE_UNIT_NAME: props.LANDSCAPE_UNIT_NAME ?? null,
-  ANCIENT_FOREST_IND: props.ANCIENT_FOREST_IND ?? null,
-  PRIORITY_BIG_TREED_OG_IND: props.PRIORITY_BIG_TREED_OG_IND ?? null,
-  BGC_LABEL: props.BGC_LABEL ?? null,
-  FIELD_VERIFIED_IND: props.FIELD_VERIFIED_IND ?? null,
-  FEATURE_AREA_SQM: props.FEATURE_AREA_SQM ?? null,
-});
-
 // -- VRI classification -------------------------------------------------------
 
 export type ForestClass = "old-growth" | "mature" | "young" | "harvested";
@@ -121,19 +69,12 @@ export interface LayerConfig {
 }
 
 /**
- * All 11 non-VRI layers with their WFS type names and property extractors.
- * Used by transform.ts to iterate layers and apply the right extractor.
+ * The non-VRI layers of the public tile archive, with their WFS type names and
+ * property extractors. With forest-age these make up
+ * src/lib/layers/archive-layers.json; transform.ts iterates them.
  */
 export const LAYER_CONFIG: LayerConfig[] = [
   { name: "tenure-cutblocks", typeName: "WHSE_FOREST_TENURE.FTEN_CUT_BLOCK_POLY_SVW", extract: extractTenureCutblocks },
   { name: "fire-history", typeName: "WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_FIRE_POLYS_SP", extract: extractFireHistory },
   { name: "parks", typeName: "WHSE_TANTALIS.TA_PARK_ECORES_PA_SVW", extract: extractParks },
-  { name: "conservancies", typeName: "WHSE_TANTALIS.TA_CONSERVANCY_AREAS_SVW", extract: extractConservancies },
-  { name: "ogma", typeName: "WHSE_LAND_USE_PLANNING.RMP_OGMA_LEGAL_CURRENT_SVW", extract: extractOgma },
-  { name: "wildlife-habitat-areas", typeName: "WHSE_WILDLIFE_MANAGEMENT.WCP_WILDLIFE_HABITAT_AREA_POLY", extract: extractWildlifeHabitatAreas },
-  { name: "ungulate-winter-range", typeName: "WHSE_WILDLIFE_MANAGEMENT.WCP_UNGULATE_WINTER_RANGE_SP", extract: extractUngulateWinterRange },
-  { name: "community-watersheds", typeName: "WHSE_WATER_MANAGEMENT.WLS_COMMUNITY_WS_PUB_SVW", extract: extractCommunityWatersheds },
-  { name: "mining-claims", typeName: "WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW", extract: extractMiningClaims },
-  { name: "forestry-roads", typeName: "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW", extract: extractForestryRoads },
-  { name: "conservation-priority", typeName: "WHSE_FOREST_VEGETATION.OGSR_PRIORITY_DEF_AREA_CUR_SP", extract: extractConservationPriority },
 ];

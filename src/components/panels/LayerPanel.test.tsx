@@ -76,9 +76,16 @@ describe("LayerPanel a11y", () => {
     );
     // A layer outside the default "forest" category is present.
     expect(
-      container.querySelectorAll('[role="switch"][aria-label="Conservation Priority Areas"]')
+      container.querySelectorAll('[role="switch"][aria-label="Provincial Parks"]')
         .length
     ).toBeGreaterThan(0);
+  });
+
+  it("offers no switch for a withheld layer", () => {
+    const { container } = renderPanel();
+    expect(
+      container.querySelector('[role="switch"][aria-label="Conservation Priority Areas"]')
+    ).toBeNull();
   });
 
   it("toggles the layer when a row is activated", () => {

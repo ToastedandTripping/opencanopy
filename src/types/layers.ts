@@ -127,6 +127,9 @@ export interface LayerDefinition {
    *  Derived from the earliest known data for the source layer.
    *  Required when timelineField is set. */
   timelineRange?: [number, number];
+  /** Why this layer's source layer is not in the public tile archive, in one
+   *  line. A withheld layer stays out of PUBLIC_LAYER_IDS. */
+  withheld?: string;
 }
 
 /**

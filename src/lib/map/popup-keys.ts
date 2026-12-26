@@ -44,14 +44,4 @@ export const POPUP_PRIORITY_KEYS = [
   // Watersheds
   "CW_NAME",
   "AREA_HA",
-  // Mining
-  "OWNER_NAME",
-  "TENURE_STATUS",
-  // Roads
-  "ROAD_SECTION_NAME",
-  // Conservation priority
-  "TAP_CLASSIFICATION_LABEL",
-  "ANCIENT_FOREST_IND",
-  "BGC_LABEL",
-  "FEATURE_AREA_SQM",
 ] as const;

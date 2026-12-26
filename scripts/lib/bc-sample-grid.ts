@@ -5,6 +5,8 @@
  * definitions used by the Playwright screenshot regression specs.
  */
 
+import ARCHIVE_SOURCE_LAYERS from "../../src/lib/layers/archive-layers.json";
+
 export interface SamplePoint {
   name: string;
   lat: number;
@@ -37,27 +39,13 @@ export const BC_SAMPLE_POINTS: SamplePoint[] = [
 export const AUDIT_ZOOM_LEVELS: number[] = [5, 7, 9, 10];
 
 /**
- * The 12 PMTiles source layer names expected in the OpenCanopy archive.
- * Canonical list for the audit suite and scripts/pipeline/verify.ts (both
- * import it). The producer side is the `layers` array in
- * scripts/pipeline/build-tiles.ts; verify.ts fails the build if the two drift.
+ * The source layers expected in the OpenCanopy archive: the list in
+ * src/lib/layers/archive-layers.json, which the tile build also reads. Used by
+ * the audit suite and scripts/pipeline/verify.ts.
  */
-export const EXPECTED_SOURCE_LAYERS = [
-  "forest-age",
-  "tenure-cutblocks",
-  "fire-history",
-  "parks",
-  "conservancies",
-  "ogma",
-  "wildlife-habitat-areas",
-  "ungulate-winter-range",
-  "community-watersheds",
-  "mining-claims",
-  "forestry-roads",
-  "conservation-priority",
-] as const;
+export const EXPECTED_SOURCE_LAYERS = ARCHIVE_SOURCE_LAYERS;
 
-export type SourceLayerName = typeof EXPECTED_SOURCE_LAYERS[number];
+export type SourceLayerName = (typeof EXPECTED_SOURCE_LAYERS)[number];
 
 /**
  * Maps PMTiles source-layer names to their primary MapLibre layer IDs.
@@ -66,9 +54,8 @@ export type SourceLayerName = typeof EXPECTED_SOURCE_LAYERS[number];
  *   layer-{registryId}-tiles-{fill|line|outline}
  *
  * The registry id is NOT always the source-layer name: `tenure-cutblocks` is
- * rendered by the public `cutblocks` entry, and `conservation-priority` by
- * `tap-priority` (renamed 2026-08-26; the tileset keeps the old name). Map to
- * the PUBLIC registry id, since only public layers exist on the live map.
+ * rendered by the public `cutblocks` entry. Map to the PUBLIC registry id, since
+ * only public layers exist on the live map.
  *
  * The suffix comes from style.type in src/lib/layers/registry.ts:
  *   fill → -tiles-fill (also creates -tiles-outline)
@@ -82,14 +69,6 @@ export const SOURCE_TO_MAPLIBRE: Record<SourceLayerName, string> = {
   "tenure-cutblocks": "layer-cutblocks-tiles-fill",
   "fire-history": "layer-fire-history-tiles-fill",
   "parks": "layer-parks-tiles-fill",
-  "conservancies": "layer-conservancies-tiles-line",
-  "ogma": "layer-ogma-tiles-line",
-  "wildlife-habitat-areas": "layer-wildlife-habitat-areas-tiles-fill",
-  "ungulate-winter-range": "layer-ungulate-winter-range-tiles-fill",
-  "community-watersheds": "layer-community-watersheds-tiles-fill",
-  "mining-claims": "layer-mining-claims-tiles-fill",
-  "forestry-roads": "layer-forestry-roads-tiles-line",
-  "conservation-priority": "layer-tap-priority-tiles-fill",
 };
 
 /**

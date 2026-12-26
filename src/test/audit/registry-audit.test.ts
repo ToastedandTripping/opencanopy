@@ -46,10 +46,12 @@ function extractGetReferences(expr: unknown): string[] {
 describe("Check 1: Source-layer name matching", () => {
   const layersWithTileSource = LAYER_REGISTRY.filter((l) => l.tileSource);
 
-  it("all layers with tileSource reference a known PMTiles source layer", () => {
+  // A withheld layer points at a source layer the archive does not carry;
+  // src/test/lib/public-archive.test.ts holds that side.
+  it("every layer not withheld references a known PMTiles source layer", () => {
     const unknownLayers: string[] = [];
 
-    for (const layer of layersWithTileSource) {
+    for (const layer of layersWithTileSource.filter((l) => !l.withheld)) {
       const sourceLayer = layer.tileSource!.sourceLayer;
       if (!KNOWN_SOURCE_LAYERS.has(sourceLayer)) {
         unknownLayers.push(`${layer.id} -> "${sourceLayer}"`);

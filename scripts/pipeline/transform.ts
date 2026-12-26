@@ -7,7 +7,7 @@
  * VRI (forest-age):
  *   data/downloads/vri-raw.ndjson → classify() + extract → data/geojson/forest-age.ndjson
  *
- * 11 other layers:
+ * The other public-archive layers:
  *   data/downloads/{layer}-raw.ndjson → extract{Layer}() → data/geojson/{layer}.ndjson
  *
  * All file I/O is streaming (createReadStream + readline) to handle the

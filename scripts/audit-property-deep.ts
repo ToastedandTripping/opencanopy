@@ -113,8 +113,6 @@ async function main(): Promise<void> {
   const p4Tallies: Record<string, { checks: number; violations: number }> = {
     PLANNED_GROSS_BLOCK_AREA: { checks: 0, violations: 0 },
     FIRE_SIZE_HECTARES: { checks: 0, violations: 0 },
-    AREA_HA: { checks: 0, violations: 0 },
-    FEATURE_AREA_SQM: { checks: 0, violations: 0 },
   };
 
   // ── Iterate 36 grid points ──────────────────────────────────────────────────
@@ -186,8 +184,6 @@ async function main(): Promise<void> {
         }> = [
           { field: "PLANNED_GROSS_BLOCK_AREA", layer: "tenure-cutblocks", min: 0.01, max: 100000 },
           { field: "FIRE_SIZE_HECTARES", layer: "fire-history", min: 0, max: 10000000 },
-          { field: "AREA_HA", layer: "community-watersheds", min: 0, max: 1000000 },
-          { field: "FEATURE_AREA_SQM", layer: "conservation-priority", min: 0, max: 100000000000 },
         ];
 
         for (const nc of numericChecks) {
@@ -292,13 +288,7 @@ async function main(): Promise<void> {
   // ── Emit P4 results ────────────────────────────────────────────────────────
   for (const [field, tally] of Object.entries(p4Tallies)) {
     const layerName: SourceLayerName =
-      field === "PLANNED_GROSS_BLOCK_AREA"
-        ? "tenure-cutblocks"
-        : field === "FIRE_SIZE_HECTARES"
-        ? "fire-history"
-        : field === "AREA_HA"
-        ? "community-watersheds"
-        : "conservation-priority";
+      field === "PLANNED_GROSS_BLOCK_AREA" ? "tenure-cutblocks" : "fire-history";
 
     if (tally.checks === 0) {
       results.push({
