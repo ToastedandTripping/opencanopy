@@ -49,7 +49,7 @@ export function Footer({
               Contributing
             </a>
             <a
-              href="https://ko-fi.com/opencanopy"
+              href="https://ko-fi.com/toasted40013"
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-400 hover:text-emerald-300 transition-colors"

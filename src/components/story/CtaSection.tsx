@@ -95,7 +95,7 @@ export function CtaSection() {
             <p className="text-xs text-zinc-400">Support OpenCanopy</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <a
-                href="https://ko-fi.com/opencanopy"
+                href="https://ko-fi.com/toasted40013"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2 text-zinc-400 text-xs font-medium hover:text-zinc-200 transition-colors"
