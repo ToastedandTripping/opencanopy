@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Dec 26: search, shared links and Back work on a first visit, and links give away less (release 11). Releasing: a smaller map file holding only what the public map draws, and the priority deferral layer off."
+current: "Dec 26: the map file holds only what the public map draws, and the priority deferral layer is off (release 12). Releasing: developer tools with security advisories updated."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-12-26
+    item: "A clean map file RELEASED (release 12: sha=9ac7736bb91c40d5424c58ecdff5d7e0affe911c deploy=6b3072ed72e49eae433f680f data_version=v11 guards=green). The tile archive holds the four layers the public map draws and nothing else (3.39 GB, was 3.83), byte-identical to before at every address for those four. The priority deferral layer is off. The upload script opens every tile and refuses an archive that holds more."
   - date: 2026-12-26
     item: "Search, shared links and Back RELEASED (release 11: sha=edc79c37e7576dc2d9c1fdb1a0bcbf9fa64e9175 deploy=6b306143afde68be8191403f data_version=none guards=green). A town search and a shared link move the map on a first visit, and nothing moves it after the visitor has. Positions near 'locate me' are rounded in every address and copied link, and the visit counter receives none. Each was seen failing on the previous deploy and passing on this one."
   - date: 2026-12-26
