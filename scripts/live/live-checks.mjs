@@ -169,7 +169,12 @@ try {
     page.on("pageerror", (e) => errors.push(normalise(`pageerror: ${e.message}`)));
     await page.goto(`${base}/map`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(30_000);
+    // The landing page mounts a map of its own. Its worker once failed for two months unseen,
+    // because this check opened /map alone.
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(10_000);
     result.errors = [...new Set(errors)].sort();
+    result.pass = !errors.some((e) => /Worker failed to load/.test(e));
   } else if (mode === "attach") {
     await page.goto(`${base}/map#layers=cutblocks`, { waitUntil: "domcontentloaded" });
     const samples = [];
