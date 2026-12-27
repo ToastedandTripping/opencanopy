@@ -5,6 +5,12 @@
  * narrative text for the story map.
  */
 
+import {
+  PRICE_HOLT_DAUST_URL,
+  WILDFIRE_SEASONS_URL,
+  type SourceLink,
+} from "@/lib/site-links";
+
 export interface ChapterCamera {
   center: [number, number];
   zoom: number;
@@ -43,8 +49,15 @@ export interface Chapter {
   heading: string;
   subheading?: string;
   body?: string;
+  /** A phrase in `body` that links to its source. */
+  bodyLink?: SourceLink;
+  /** A second paragraph under the body. */
+  addendum?: string;
   /** Source citation rendered small under the body (e.g. the closing stat). */
   citation?: string;
+  citationLink?: SourceLink;
+  /** Held over the map for as long as the cutblock red is on screen. */
+  redCaption?: string;
   camera: ChapterCamera;
   layers: ChapterLayer[];
   timelineScrub?: ChapterTimelineScrub;
@@ -115,18 +128,27 @@ export const STORY_END_CAMERA: ChapterCamera = {
   bearing: 0,
 };
 
+/** The story frames are painted in coarse cells, so the red overstates area. */
+const RED_CAPTION =
+  "At this scale each red square marks ground a cutblock touches, so the red covers more than the area logged.";
+
+const CITATION =
+  "Price, Holt & Daust, BC's Old Growth Forest: A Last Stand for Biodiversity, April 2020";
+
 export const CHAPTERS: Chapter[] = [
   {
     id: "overview",
-    heading: "See what's left.",
+    heading: "Start with the forest.",
+    body: "The green is forest of every age in the Province's inventory, including land that has been logged.",
     camera: FLAT_BC_CAMERA,
     layers: [{ id: "forest-age", opacity: 0.6 }],
     scrollHeight: 150,
   },
   {
     id: "logging-timeline",
-    heading: "75 years of logging.",
-    body: "British Columbia has logged 5.7 million hectares of forest since 1950. Each red mark is a cutblock, an area where every tree was removed.",
+    heading: "The logging on record, 1950 to 2025.",
+    body: "The Province's cutblock record shows 5.7 million hectares logged since 1950. The record is thin before 1990, so the early decades look quieter here than they were.",
+    redCaption: RED_CAPTION,
     camera: FLAT_BC_CAMERA,
     layers: [{ id: "forest-age", opacity: 0.4 }],
     timelineScrub: { start: 1950, end: 2025 },
@@ -142,7 +164,9 @@ export const CHAPTERS: Chapter[] = [
     // Amber wildfire accumulates over the persisted red. Flat camera (no tilt).
     id: "fire",
     heading: "And then it burned.",
-    body: "British Columbia has always burned — but the largest seasons on record are all recent. Since 2017, wildfire has taken more forest than logging did in decades.",
+    body: "British Columbia has always burned, but the largest fire seasons on record are all recent.",
+    bodyLink: { words: "largest fire seasons on record", href: WILDFIRE_SEASONS_URL },
+    redCaption: RED_CAPTION,
     camera: FLAT_BC_CAMERA,
     layers: [{ id: "forest-age", opacity: 0.3 }],
     // LINEAR scrub (no scrubTable): the counter advances one year per equal
@@ -170,9 +194,12 @@ export const CHAPTERS: Chapter[] = [
     // (revealBinary) until it is redrawn.
     id: "ending",
     heading: "35,000 hectares.",
-    subheading: "That's what remains of BC's large old-growth trees. 0.3% of the province's forest.",
-    body: "What you just watched was only the permit record. The full picture is worse.",
-    citation: "Price, Holt & Daust, 2020",
+    subheading: "That's the old forest left on BC's most productive sites, where the very biggest trees grow, and it is less than 0.1% of the province's forest.",
+    body: "What you just watched is the Province's own record of cutblocks and fire. The map lets you check any corner of it.",
+    addendum: "The green on screen is forest of every age, and the 35,000 hectares are a small part of it.",
+    citation: CITATION,
+    citationLink: { words: CITATION, href: PRICE_HOLT_DAUST_URL },
+    redCaption: RED_CAPTION,
     camera: FLAT_BC_CAMERA,
     layers: [{ id: "forest-age", opacity: 0.25 }],
     // cutblocks stays at 0.75 through the whole chapter so the record is on

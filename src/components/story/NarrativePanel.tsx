@@ -1,12 +1,17 @@
 "use client";
 
 import { prefersReducedMotion } from "@/lib/a11y/reduced-motion";
+import { LinkedText } from "@/components/ui/LinkedText";
+import type { SourceLink } from "@/lib/site-links";
 
 interface NarrativePanelProps {
   heading: string;
   subheading?: string;
   body?: string;
+  bodyLink?: SourceLink;
+  addendum?: string;
   citation?: string;
+  citationLink?: SourceLink;
   active: boolean;
   position: "left" | "center";
   children?: React.ReactNode;
@@ -16,7 +21,10 @@ export function NarrativePanel({
   heading,
   subheading,
   body,
+  bodyLink,
+  addendum,
   citation,
+  citationLink,
   active,
   position,
   children,
@@ -65,10 +73,19 @@ export function NarrativePanel({
         {subheading && (
           <p className="mt-3 text-lg text-zinc-300">{subheading}</p>
         )}
-        {body && <p className="mt-4 text-base text-zinc-400 leading-relaxed">{body}</p>}
+        {body && (
+          <p className="mt-4 text-base text-zinc-400 leading-relaxed">
+            <LinkedText text={body} link={bodyLink} />
+          </p>
+        )}
+        {addendum && (
+          <p className="mt-3 text-base text-zinc-400 leading-relaxed">{addendum}</p>
+        )}
         {citation && (
           <p className="mt-4 text-xs text-zinc-400 italic">
-            <cite>{citation}</cite>
+            <cite>
+              <LinkedText text={citation} link={citationLink} />
+            </cite>
           </p>
         )}
         {children && <div className="mt-6">{children}</div>}

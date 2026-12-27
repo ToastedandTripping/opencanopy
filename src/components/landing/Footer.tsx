@@ -68,8 +68,10 @@ export function Footer() {
         </div>
         <div className="mt-8 pt-6 border-t border-white/5">
           <p className="text-xs text-zinc-400">
-            <DataLicence /> Not affiliated with or endorsed by the Province of
-            British Columbia.
+            Forest data from the BC Government. Not affiliated with or endorsed by the Province of British Columbia.
+          </p>
+          <p className="mt-2 text-xs text-zinc-400">
+            <DataLicence />
           </p>
           <p className="mt-2 text-xs text-zinc-400">
             <a

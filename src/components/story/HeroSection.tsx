@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { prefetchYearOverlays } from "@/lib/story/prefetch";
 import { prefersReducedMotion } from "@/lib/a11y/reduced-motion";
+import { PRICE_HOLT_DAUST_URL, PROVINCE_AREA_URL } from "@/lib/site-links";
 
 function useRevealOnScroll() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
@@ -67,15 +68,28 @@ export function HeroSection() {
           }}
         />
         <div className="relative z-10 max-w-3xl text-center">
+          <p className="mb-4 text-sm text-zinc-300">
+            OpenCanopy is a public map of BC&apos;s forests, built from the Province&apos;s own records.
+          </p>
           <h1
             className="text-4xl md:text-6xl lg:text-7xl font-semibold text-white tracking-tight leading-[1.1]"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            British Columbia is home to the last great temperate rainforests on
-            Earth.
+            British Columbia has a coastal rainforest known around the world, and
+            an inland one that is globally unique.
           </h1>
+          <p className="mt-3 text-xs text-zinc-400">
+            <a
+              href={PRICE_HOLT_DAUST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-white transition-colors"
+            >
+              Price, Holt &amp; Daust, 2020
+            </a>
+          </p>
           <p className="mt-6 text-lg md:text-xl text-zinc-300">
-            Some of these trees are older than the Roman Empire.
+            Some of its cedars are thought to be well over a thousand years old.
           </p>
         </div>
 
@@ -122,10 +136,16 @@ export function HeroSection() {
             5.7 million hectares
           </p>
           <p className="mt-6 text-lg md:text-xl text-zinc-400" style={{ fontVariantNumeric: "lining-nums" }}>
-            Logged since 1950. An area larger than Nova Scotia.
-          </p>
-          <p className="mt-2 text-base text-zinc-400">
-            Most of it will never be old growth again.
+            The Province&apos;s cutblock record shows this much logged since 1950, an area{" "}
+            <a
+              href={PROVINCE_AREA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-white transition-colors"
+            >
+              larger than Nova Scotia
+            </a>
+            .
           </p>
         </div>
       </div>

@@ -20,6 +20,8 @@ export function ScrollytellingContainer() {
 
   const activeChapter = chapters[activeChapterIndex];
 
+  const redOnScreen = overlays.some((o) => o.source === "cutblocks" && o.opacity > 0);
+
   // Derive camera, forcing pitch to 0 on low-end devices
   const effectiveCamera = useMemo(() => {
     if (supports3D) return currentCamera;
@@ -86,6 +88,11 @@ export function ScrollytellingContainer() {
             background: "linear-gradient(to bottom, #0a0a0c 0%, transparent 100%)",
           }}
         />
+        {redOnScreen && activeChapter?.redCaption && (
+          <p className="pointer-events-none absolute inset-x-4 top-14 z-[2] rounded-lg bg-black/60 px-3 py-2 text-xs text-zinc-300 md:left-auto md:right-6 md:top-4 md:max-w-xs">
+            {activeChapter.redCaption}
+          </p>
+        )}
       </div>
 
       {/* Scrolling chapter panels */}
@@ -100,7 +107,10 @@ export function ScrollytellingContainer() {
               heading={chapter.heading}
               subheading={chapter.subheading}
               body={chapter.body}
+              bodyLink={chapter.bodyLink}
+              addendum={chapter.addendum}
               citation={chapter.citation}
+              citationLink={chapter.citationLink}
               active={activeChapterIndex === i}
               position={chapter.id === "ending" ? "center" : "left"}
             />
