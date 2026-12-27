@@ -21,7 +21,7 @@ export const leftOut = (count: number) =>
     : `We left out ${count} plans because their records had no name or number.`;
 
 export const EXPLANATION =
-  "Plans for new cutblocks and logging roads are posted on the Province's Forest Operations Map site, and anyone can comment up to the last day shown. It is easy to miss one.";
+  "Plans for new cutblocks and logging roads are posted for public comment, and most people never hear about one until its window has closed. This page is here so you hear in time.";
 /** Only when there is a list to speak of. */
 export const EXPLANATION_LIST =
   "This page lists the plans open now and sends you to the official record to comment.";

@@ -171,7 +171,7 @@ const UNREACHABLE =
   "We couldn't reach the Province's list just now, so we are not showing one. The plans are still on the Province's own site.";
 const OFF = "We are not showing the list at the moment. Every open plan is on the Province's own site.";
 const EXPLANATION =
-  "Plans for new cutblocks and logging roads are posted on the Province's Forest Operations Map site, and anyone can comment up to the last day shown. It is easy to miss one.";
+  "Plans for new cutblocks and logging roads are posted for public comment, and most people never hear about one until its window has closed. This page is here so you hear in time.";
 const LISTS = "This page lists the plans open now and sends you to the official record to comment.";
 const BY_DEADLINE = "Sorted by the nearest deadline. Enter a town to see the plans closest to it.";
 const BY_DISTANCE =
