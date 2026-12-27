@@ -223,7 +223,7 @@ export function StoryMap({
       {/* Year counter overlay for scrub chapters -- bottom-right position */}
       {yearFilter != null && (
         <div
-          className="absolute bottom-6 right-4 md:bottom-8 md:right-8 pointer-events-none flex flex-col items-end"
+          className="absolute bottom-10 right-4 md:bottom-12 md:right-8 pointer-events-none flex flex-col items-end"
           role="status"
           aria-live="polite"
           aria-label={`Showing ${counterLabel ?? "data"} through ${yearFilter}`}

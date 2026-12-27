@@ -66,4 +66,18 @@ describe("NarrativePanel a11y", () => {
     );
     expect(container.querySelectorAll("[aria-hidden]").length).toBe(0);
   });
+
+  it("takes taps only while it is the active card", () => {
+    const card = (active: boolean) => {
+      const { container } = render(
+        <NarrativePanel heading="Heading" body="Body" position="left" active={active} />,
+      );
+      const c = container.querySelector(".narrative-panel")!.className;
+      cleanup();
+      return c;
+    };
+    expect(card(true)).toContain("pointer-events-auto");
+    expect(card(false)).toContain("pointer-events-none");
+    expect(card(false)).not.toContain("pointer-events-auto");
+  });
 });

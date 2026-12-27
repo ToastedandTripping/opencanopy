@@ -56,12 +56,13 @@ export function NarrativePanel({
           : "opacity 200ms cubic-bezier(0.4, 0, 1, 1), transform 200ms cubic-bezier(0.4, 0, 1, 1)",
       };
 
+  // A faded card must not take taps on its links. It stays in the accessibility tree.
   return (
     <div
       className={`pointer-events-none absolute inset-0 z-10 ${positionClasses}`}
     >
       <div
-        className={`pointer-events-auto bg-[var(--color-surface-overlay)] backdrop-blur-xl border border-white/[0.12] rounded-2xl p-8 narrative-panel ${cardPositionClasses}`}
+        className={`${active ? "pointer-events-auto" : "pointer-events-none"} bg-[var(--color-surface-overlay)] backdrop-blur-xl border border-white/[0.12] rounded-2xl p-8 narrative-panel ${cardPositionClasses}`}
         style={cardStyle}
       >
         <h2

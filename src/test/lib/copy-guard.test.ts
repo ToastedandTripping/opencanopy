@@ -30,11 +30,11 @@ const BANNED: [string, RegExp][] = [
 
 /** Whole files that are left as they are, and why. */
 const EXCEPT_FILES: Record<string, string> = {
-  "src/components/panels/CalculatorPanel.tsx": "calculator wording waits for its redesign",
-  "src/lib/export/pdf-generator.ts": "the calculator's printed report, same reason",
+  "src/components/panels/CalculatorPanel.tsx": "the calculator's own wording",
+  "src/lib/export/pdf-generator.ts": "the calculator's printed report",
   "src/lib/layers/registry.ts": "checked below through the public layers only",
-  "src/app/opengraph-image.alt.txt": "describes the card picture, which is redrawn with it",
-  "src/app/twitter-image.alt.txt": "describes the card picture, which is redrawn with it",
+  "src/app/opengraph-image.alt.txt": "describes the card picture as it is",
+  "src/app/twitter-image.alt.txt": "describes the card picture as it is",
 };
 
 /** Single strings that are left: the calculator's messages on the map page. */

@@ -49,7 +49,7 @@ describe("privacy page claims are true of the code", () => {
     }
   });
 
-  it("promises no deletion period, since none runs yet", () => {
+  it("states no deletion period", () => {
     expect(privacy).not.toMatch(/12 months|deleted after/i);
   });
 

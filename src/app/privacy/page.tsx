@@ -35,8 +35,7 @@ export default function PrivacyPage() {
             <p className="mt-3">
               While a page is open the script also records how far you
               scrolled, how long you stayed, when you leave the tab and come
-              back, and which menu links, buttons and outside links you
-              select.
+              back, and which menu links and outside links you select.
             </p>
             <p className="mt-3">
               These records go to a function on ssc-ops.netlify.app, a server
@@ -92,9 +91,6 @@ export default function PrivacyPage() {
               centres the map on it. The position can then appear in the
               address bar, so it travels with any link you copy from there.
             </p>
-            <p className="mt-3">
-              Neither is sent to us.
-            </p>
           </section>
 
           <section>
@@ -105,8 +101,7 @@ export default function PrivacyPage() {
               The report button opens a message in your own email app. It is
               filled in with the map position, the layers shown, your
               browser&apos;s description and the page address, so the report
-              points at what you saw. Nothing is sent unless you send the
-              email, and you can delete any line first.
+              points at what you saw. You can delete any line first.
             </p>
           </section>
 

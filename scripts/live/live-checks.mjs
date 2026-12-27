@@ -15,8 +15,8 @@
  *   node scripts/live/live-checks.mjs late-pan   <baseUrl> <out.json>
  *   node scripts/live/live-checks.mjs privacy    <baseUrl> <out.json>
  *
- * console:    load /map, wait 30 s; record console.error and pageerror only, normalised
- *             (query strings, hex ids and numbers stripped) and de-duplicated.
+ * console:    load /map, wait 30 s, then / for 10 s; record console.error and pageerror only, normalised
+ *             (query strings, hex ids and numbers stripped) and de-duplicated. Pass = no map worker failed to load.
  * attach:     open /map#layers=cutblocks and never touch it; for 60 s poll the map (found through
  *             the React fiber, as e2e/monitoring/live-health.spec.ts does) for the PMTiles source,
  *             the cutblocks fill layer and getGlobalState().currentYear. Pass = all three present.
@@ -169,8 +169,7 @@ try {
     page.on("pageerror", (e) => errors.push(normalise(`pageerror: ${e.message}`)));
     await page.goto(`${base}/map`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(30_000);
-    // The landing page mounts a map of its own. Its worker once failed for two months unseen,
-    // because this check opened /map alone.
+    // The landing page mounts a map of its own.
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(10_000);
     result.errors = [...new Set(errors)].sort();
