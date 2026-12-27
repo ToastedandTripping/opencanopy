@@ -15,7 +15,7 @@ interface MapPopupProps {
 /** Format a VRI property name into something human-readable. Exported for unit testing. */
 export function formatPropertyName(key: string): string {
   const labels: Record<string, string> = {
-    company_id: "Company",
+    company_id: "Tenure holder",
     PROJ_AGE_1: "Stand Age",
     SPECIES_CD_1: "Dominant Species",
     SPECIES_PCT_1: "Species %",
@@ -92,9 +92,12 @@ export function formatPropertyName(key: string): string {
   return labels[key] || key.replace(/_/g, " ").toLowerCase();
 }
 
-/** Format a property value for display */
-function formatPropertyValue(key: string, value: unknown): string {
-  if (value === null || value === undefined) return "--";
+/** Format a property value for display. Exported for unit testing. */
+export function formatPropertyValue(key: string, value: unknown): string {
+  // Tile properties can carry a missing value as text.
+  if (value === null || value === undefined || ["", "null", "--"].includes(value as string)) {
+    return "Not recorded";
+  }
 
   if (key === "company_id") {
     return getCompanyDisplayName(String(value));

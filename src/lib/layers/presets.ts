@@ -15,7 +15,7 @@ export const LAYER_PRESETS: LayerPreset[] = [
   {
     id: "threats",
     label: "Logging",
-    description: "Forest age with cutblock boundaries — logging history",
+    description: "Forest age and cutblock boundaries, for the logging history",
     icon: "hammer",
     layers: ["forest-age", "cutblocks"],
   },

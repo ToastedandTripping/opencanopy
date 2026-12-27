@@ -157,6 +157,9 @@ function ExpandedItems({
           </div>
         );
       })}
+      {layer.legendNote && (
+        <p className="text-[10px] text-zinc-400 leading-tight">{layer.legendNote}</p>
+      )}
     </div>
   );
 }
@@ -170,7 +173,7 @@ const STATUS_CONFIG: Record<
   loading: { text: "Loading…", className: "text-zinc-400" },
   empty: { text: "No data here", className: "text-zinc-400" },
   zoom: { text: "Zoom in", className: "text-zinc-400" },
-  error: { text: "BC data unavailable", className: "text-amber-400" },
+  error: { text: "Didn't load", className: "text-amber-400" },
 };
 
 function LayerStatusBadge({ status }: { status: LayerStatus | undefined }) {

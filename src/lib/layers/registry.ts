@@ -116,11 +116,13 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
     defaultEnabled: false,
     interactive: true,
     legendItems: [
-      { color: FOREST_AGE_PALETTE["old-growth"], label: "Stands 250+ yr (VRI)", classSlug: "old-growth", note: "VRI counts all stands modelled at 250+ yr. The story's 0.3% (Price/Holt/Daust) counts large old-growth trees only." },
+      { color: FOREST_AGE_PALETTE["old-growth"], label: "Stands 250+ yr (VRI)", classSlug: "old-growth", note: "The inventory counts every stand modelled at 250 years or older. The story's 35,000 hectares (Price, Holt & Daust, 2020) counts only old forest on the most productive sites." },
       { color: FOREST_AGE_PALETTE["mature"], label: "Mature (80-250 yr)", classSlug: "mature" },
       { color: FOREST_AGE_PALETTE["young"], label: "Young (<80 yr)", classSlug: "young" },
       { color: FOREST_AGE_PALETTE["harvested"], label: "Harvested", classSlug: "harvested" },
     ],
+    legendNote:
+      "The public inventory leaves out most private land, including a large part of southern Vancouver Island. Blank there means the inventory has no data, not that there is no forest.",
     fetchPriority: 0,
   },
 
@@ -402,6 +404,8 @@ export const LAYER_REGISTRY: LayerDefinition[] = [
     defaultEnabled: false,
     interactive: true,
     legendItems: [{ color: FOREST_AGE_PALETTE["old-growth"], label: "Stands 250+ yr" }],
+    legendNote:
+      "The dark green is forest the inventory models at 250 years or older. It is not a protected area or a deferral.",
     fetchPriority: 0,
   },
 

@@ -26,7 +26,7 @@ export class MapErrorBoundary extends React.Component<Props, State> {
   }
 
   private buildMailtoHref(): string {
-    const subject = encodeURIComponent("Bug Report — OpenCanopy (crash)");
+    const subject = encodeURIComponent("OpenCanopy bug report (crash)");
     const body = encodeURIComponent(
       [
         `The map crashed with error:`,

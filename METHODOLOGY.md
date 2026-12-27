@@ -85,5 +85,5 @@ Forest stands are classified by projected age from VRI data:
 ## Data Freshness
 
 - **VRI data** is updated annually by the BC Ministry of Forests. The WFS endpoint serves the current published version.
-- **Edge function cache** has a 7-day TTL. Data is refreshed weekly at minimum.
+- **Edge function cache** has a 7-day TTL.
 - **Browser cache** follows standard HTTP caching headers.

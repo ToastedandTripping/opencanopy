@@ -32,6 +32,10 @@ const SPEED_OPTIONS = [
   { label: "2x", value: 200 },
 ] as const;
 
+/** The fire file overstates area burned, so no hectare figure is shown until it
+ *  is rebuilt. The histogram stays. */
+const SHOW_FIRE_HECTARES: boolean = false;
+
 /** "22,089,171" -> "22.1M"; "7,061,938" -> "7.1M"; small values -> "12K" / "340". */
 function formatHectares(ha: number): string {
   if (ha >= 1_000_000) return `${(ha / 1_000_000).toFixed(1)}M`;
@@ -81,7 +85,7 @@ export function TimelineControl({
   }, [scentedTrack]);
 
   const cumulativeHa = useMemo(() => {
-    if (!scentedTrack) return null;
+    if (!SHOW_FIRE_HECTARES || !scentedTrack) return null;
     return cumulativeHectares(scentedTrack, currentYear);
   }, [scentedTrack, currentYear]);
 

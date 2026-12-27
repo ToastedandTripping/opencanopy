@@ -69,7 +69,7 @@ describe("getCompanyDisplayName", () => {
   });
 
   it("title-cases the 'other' bucket and unknown slugs", () => {
-    expect(getCompanyDisplayName("other")).toBe("Other");
+    expect(getCompanyDisplayName("other")).toBe("Not named on this map");
     expect(getCompanyDisplayName("some-new-co")).toBe("Some New Co");
   });
 });

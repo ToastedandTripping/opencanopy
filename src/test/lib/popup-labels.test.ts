@@ -18,7 +18,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { formatPropertyName } from "@/components/map/MapPopup";
+import { formatPropertyName, formatPropertyValue } from "@/components/map/MapPopup";
 
 describe("formatPropertyName — casing consistency", () => {
   it("labels forest-age's simplified-schema keys (class/age/species)", () => {
@@ -33,7 +33,7 @@ describe("formatPropertyName — casing consistency", () => {
   });
 
   it("still labels the existing ALL_CAPS VRI/WFS keys unchanged", () => {
-    expect(formatPropertyName("company_id")).toBe("Company");
+    expect(formatPropertyName("company_id")).toBe("Tenure holder");
     expect(formatPropertyName("PROJ_AGE_1")).toBe("Stand Age");
     expect(formatPropertyName("PROTECTED_LANDS_NAME")).toBe("Park Name");
   });
@@ -43,5 +43,15 @@ describe("formatPropertyName — casing consistency", () => {
     // explicit label -- not a regression target, just a guard so this
     // behavior doesn't silently change.
     expect(formatPropertyName("SOME_UNMAPPED_FIELD")).toBe("some unmapped field");
+  });
+});
+
+describe("formatPropertyValue: a missing value", () => {
+  it.each([null, undefined, "null", "--", ""])("reads %j as Not recorded", (value) => {
+    expect(formatPropertyValue("species", value)).toBe("Not recorded");
+  });
+
+  it("keeps a real zero", () => {
+    expect(formatPropertyValue("age", 0)).toBe("0");
   });
 });

@@ -118,6 +118,8 @@ export interface LayerDefinition {
   interactive: boolean;
   /** Color swatches for the layer panel */
   legendItems: LegendItem[];
+  /** A line about the whole layer, shown under its legend items. */
+  legendNote?: string;
   /** Fetch priority for WFS request staggering (lower = higher priority).
    *  0 = default-enabled layers (300ms debounce), undefined/1+ = secondary (800ms debounce). */
   fetchPriority?: number;

@@ -83,10 +83,11 @@ const DISPLAY_NAME_BY_ID = new Map(
 
 /**
  * Resolve a company_id slug to a human display name.
- * Falls back to a title-cased slug for "other" and any unmapped id, so popups
- * never show a raw slug like "west-fraser".
+ * "other" is every licensee the map does not name. Falls back to a title-cased
+ * slug for any unmapped id, so popups never show a raw slug like "west-fraser".
  */
 export function getCompanyDisplayName(id: string): string {
+  if (id === "other") return "Not named on this map";
   const known = DISPLAY_NAME_BY_ID.get(id);
   if (known) return known;
   return id

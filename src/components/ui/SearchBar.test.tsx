@@ -97,7 +97,7 @@ describe("SearchBar (keyless environment -- stubbed empty, so a developer's expo
 
     await search(input, "vancouver");
 
-    expect(container.textContent).toMatch(/Search failed — try again/);
+    expect(container.textContent).toMatch(/Search failed\. Try again\./);
     expect(container.textContent).not.toMatch(/No matches in BC/);
     expect(container.querySelector('[role="listbox"]')).toBeNull();
   });
@@ -142,7 +142,7 @@ describe("SearchBar (keyed environment -- fetch-based geocoding, mocked)", () =>
 
     await search(input, "vancouver");
 
-    expect(container.textContent).toMatch(/Search failed — try again/);
+    expect(container.textContent).toMatch(/Search failed\. Try again\./);
     expect(container.textContent).not.toContain("super-secret-key");
     expect(container.textContent).not.toContain("key=");
     expect(container.textContent).not.toMatch(/502|HTTP/);
@@ -159,7 +159,7 @@ describe("SearchBar (keyed environment -- fetch-based geocoding, mocked)", () =>
 
     await search(input, "vancouver");
 
-    expect(container.textContent).toMatch(/Search failed — try again/);
+    expect(container.textContent).toMatch(/Search failed\. Try again\./);
     expect(container.textContent).not.toContain("super-secret-key");
   });
 
@@ -318,7 +318,7 @@ describe("SearchBar accessibility (D1)", () => {
     const region = container.querySelector('[role="status"]');
     expect(region).toBeTruthy();
     expect(region?.getAttribute("aria-live")).toBe("polite");
-    expect(region?.textContent).toMatch(/Search failed — try again/);
+    expect(region?.textContent).toMatch(/Search failed\. Try again\./);
   });
 
   it("nothing VISIBLE is rendered before any search is attempted (idle state) -- but the status region is already mounted, just empty (Razor W4: a freshly-inserted role=status announces inconsistently, so it must exist from first render)", async () => {
@@ -390,7 +390,7 @@ describe("SearchBar accessibility (D1)", () => {
     const input = getInput(container);
 
     await search(input, "vancouver");
-    expect(container.textContent).toMatch(/Search failed — try again/);
+    expect(container.textContent).toMatch(/Search failed\. Try again\./);
     expect(container.querySelector("#search-results")).toBeNull();
     expect(input.getAttribute("aria-expanded")).toBe("false");
   });

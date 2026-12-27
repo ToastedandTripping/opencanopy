@@ -345,7 +345,7 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
       : searchStatus === "empty"
         ? "No matches in BC"
         : searchStatus === "error"
-          ? "Search failed — try again"
+          ? "Search failed. Try again."
           : `${results.length} result${results.length === 1 ? "" : "s"} found`;
 
   return (
@@ -476,7 +476,7 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
 
             {searchStatus === "error" && (
               <div className="px-4 py-3 text-sm text-zinc-400">
-                Search failed — try again
+                Search failed. Try again.
               </div>
             )}
           </div>

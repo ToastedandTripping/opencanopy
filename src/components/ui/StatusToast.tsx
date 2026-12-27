@@ -111,7 +111,7 @@ export function StatusToast() {
 
       <div className="flex-1 min-w-0">
         <p className="text-[11px] font-medium text-white/90 leading-snug">
-          Couldn&apos;t reach BC data
+          Some map data didn&apos;t load. Try again in a moment.
         </p>
         {labels && (
           <p className="text-[10px] text-zinc-400 leading-snug mt-0.5 truncate">
