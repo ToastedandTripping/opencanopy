@@ -11,7 +11,6 @@ import { registerBinaryTileProtocol } from "@/lib/story/tile-manifest";
 import {
   prefetchYearOverlays,
   prefetchFireOverlays,
-  prefetchBinaryTiles,
 } from "@/lib/story/prefetch";
 import type { ResolvedOverlay } from "@/hooks/useScrollytelling";
 import { pipelineLog } from "@/lib/debug/pipeline-logger";
@@ -189,13 +188,10 @@ export function StoryMap({
       "atmosphere-blend": 0,
     });
 
-    // Prefetch raster tiles and year overlays. Fire overlays are larger and
-    // belong to a later beat — defer them behind the cutblocks. Binary tiles
-    // are deferred 1s behind the others (called from onLoad so they start
-    // warming well before the ending chapter is reached).
+    // Prefetch year overlays. Fire overlays are larger and belong to a later
+    // beat — defer them behind the cutblocks.
     prefetchYearOverlays();
     prefetchFireOverlays();
-    prefetchBinaryTiles();
 
     // Signal that map is loaded -- triggers the layer visibility effect
     setMapLoaded(true);

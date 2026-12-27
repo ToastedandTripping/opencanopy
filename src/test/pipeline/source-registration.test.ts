@@ -58,6 +58,12 @@ describe("source + layer registration", () => {
     expect(tiles[0]).toMatch(/^ocbin:\/\//);
   });
 
+  it("registers the closing reveal hidden, so none of its tiles load", () => {
+    setupStoryLayers(map);
+    const call = map._getCalls().addLayer.find((c) => c.config.id === "story-binary-reveal");
+    expect(call!.config.layout).toEqual({ visibility: "none" });
+  });
+
   it("does NOT register a PMTiles vector source (Phase 1: story's vector detail layers removed)", () => {
     setupStoryLayers(map);
     expect(map.getSource("opencanopy")).toBeUndefined();

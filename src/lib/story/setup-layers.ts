@@ -16,8 +16,11 @@ import { getFirstSymbolId } from "@/lib/map/layer-utils";
 /** Overlay image bounds: [west, south, east, north] matching build-year-overlays.py BC_BOUNDS */
 export const OVERLAY_BOUNDS: [number, number, number, number] = [-139.5, 48.0, -114.0, 60.5];
 
-/** URL pattern for pre-rendered cutblock year overlays (same-origin, deployed via public/). */
-export const YEAR_OVERLAY_URL_PATTERN = "/raster/cutblocks-by-year/{year}.png";
+/**
+ * URL pattern for pre-rendered cutblock year overlays (same-origin, deployed via public/).
+ * v2 holds dated blocks only (scripts/strip-undated-frames.py).
+ */
+export const YEAR_OVERLAY_URL_PATTERN = "/raster/cutblocks-by-year-v2/{year}.png";
 
 /** URL pattern for pre-rendered wildfire year overlays (same-origin, deployed via public/). */
 export const FIRE_OVERLAY_URL_PATTERN = "/raster/fire-by-year/{year}.png";
@@ -285,6 +288,10 @@ export function setupStoryLayers(map: MapLike): void {
         type: "raster",
         source: "story-binary-reveal",
         maxzoom: 9,
+        // Off until the reveal is redrawn: it painted mature forest and bare
+        // ground as logged. Hidden rather than transparent, because MapLibre
+        // still loads tiles for a layer at opacity 0.
+        layout: { visibility: "none" },
         paint: {
           "raster-opacity": 0,
           // Short transition: the scroll-coupled JS fade (computeBinaryRevealOpacity,

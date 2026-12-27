@@ -131,12 +131,12 @@ test('probe: logging-timeline scrub frame timing', async ({ page }) => {
   await page.waitForSelector('.maplibregl-canvas', { timeout: 60_000 });
   await page.waitForTimeout(8_000);
 
-  // Locate the logging-timeline step (chapter index 2: overview, baseline,
+  // Locate the logging-timeline step (chapter index 1: overview,
   // logging-timeline). scrollama activates at the 50%-viewport line.
   const span = await page.evaluate(() => {
     const steps = Array.from(document.querySelectorAll<HTMLElement>('.story-step'));
-    if (steps.length < 3) return null;
-    const el = steps[2];
+    if (steps.length < 2) return null;
+    const el = steps[1];
     const top = el.getBoundingClientRect().top + window.scrollY;
     const vh = window.innerHeight;
     return {

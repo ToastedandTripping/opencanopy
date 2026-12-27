@@ -30,7 +30,7 @@ export interface ChapterOverlay {
   source: "cutblocks" | "fire";
   /** scrubbed = image follows the scrub year; static = fixed staticYear. */
   mode: OverlayImageMode;
-  /** Required when mode==="static" (e.g. baseline=range.start, scars=range.end). */
+  /** Required when mode==="static" (e.g. scars=range.end). */
   staticYear?: number;
   /** Target raster-opacity 0..0.85. */
   opacity: number;
@@ -124,19 +124,6 @@ export const CHAPTERS: Chapter[] = [
     scrollHeight: 150,
   },
   {
-    // Fade the pre-1950 / undated baseline in BEFORE the year counter starts,
-    // so the viewer registers that much was already gone before the records.
-    id: "baseline",
-    heading: "Before the records began.",
-    body: "Decades of logging predate the public record. Much of what you see in red was already gone by 1950.",
-    camera: FLAT_BC_CAMERA,
-    layers: [{ id: "forest-age", opacity: 0.5 }],
-    overlays: [
-      { source: "cutblocks", mode: "static", staticYear: 1950, opacity: 0.85, fadeIn: [0, 0.7] },
-    ],
-    scrollHeight: 150,
-  },
-  {
     id: "logging-timeline",
     heading: "75 years of logging.",
     body: "British Columbia has logged 5.7 million hectares of forest since 1950. Each red mark is a cutblock, an area where every tree was removed.",
@@ -177,13 +164,10 @@ export const CHAPTERS: Chapter[] = [
     scrollHeight: 300,
   },
   {
-    // FTEN/fire overlays fade out; binary raster fades in showing only
-    // old-growth (dark green) vs everything else (red). The map goes almost
-    // entirely red — 35,000 ha of large old-growth out of 1.1M ha total.
-    // Shortened to 300vh so the red reveal and the explanatory panel land
-    // together. This is the FINAL chapter: the page holds flat at province
-    // scale and proceeds to the CTA, whose "Explore the Map" link carries the
-    // reader to STORY_END_CAMERA on /map.
+    // The FINAL chapter: the page holds flat at province scale on the 2025
+    // cutblock frame and proceeds to the CTA, whose "Explore the Map" link
+    // carries the reader to STORY_END_CAMERA on /map. No closing reveal
+    // (revealBinary) until it is redrawn.
     id: "ending",
     heading: "35,000 hectares.",
     subheading: "That's what remains of BC's large old-growth trees. 0.3% of the province's forest.",
@@ -191,16 +175,12 @@ export const CHAPTERS: Chapter[] = [
     citation: "Price, Holt & Daust, 2020",
     camera: FLAT_BC_CAMERA,
     layers: [{ id: "forest-age", opacity: 0.25 }],
-    // cutblocks stays at 0.75 through the whole chapter so "the permit record"
-    // red is on screen while the panel text lands; fire fades out immediately.
-    // Binary fades in at 40-60% (after text has had 40% of the 300vh to settle),
-    // layering the fuller red over the permit-record base.
+    // cutblocks stays at 0.75 through the whole chapter so the record is on
+    // screen while the panel text lands; fire is off.
     overlays: [
       { source: "cutblocks", mode: "static", staticYear: 2025, opacity: 0.75 },
       { source: "fire", mode: "static", staticYear: 2025, opacity: 0 },
     ],
-    revealBinary: true,
-    revealBinaryFadeIn: [0.4, 0.6],
     scrollHeight: 300,
   },
 ];

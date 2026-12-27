@@ -527,10 +527,10 @@ describe("Perf floor: idle-frame render guard", () => {
 
   it("repeating the exact same {index, progress} keeps the same camera/overlays object references", async () => {
     const { result } = await setupHook();
-    // `baseline` has a static overlay with fadeIn, forest-age layer only, no
+    // `fire` has a static overlay, forest-age layer only, no
     // toward-next interpolation at prog=0.5 — the common "idle mid-chapter"
     // shape most of a chapter's scroll range actually looks like.
-    const idx = CHAPTERS.findIndex((c) => c.id === "baseline");
+    const idx = CHAPTERS.findIndex((c) => c.id === "fire");
 
     act(() => { fireProgress(idx, 0.5); });
     act(() => { flushRaf(); });
@@ -658,5 +658,40 @@ describe("Last chapter holds flat into the CTA", () => {
     act(() => { fireProgress(endingIdx, 0.95); });
     act(() => { flushRaf(); });
     expect(result.current.currentCamera).toEqual(CHAPTERS[endingIdx].camera);
+  });
+});
+
+// ─── The ending holds the 2025 record, with no closing reveal ──────────────────
+
+describe("ending chapter: no reveal", () => {
+  beforeEach(() => {
+    capturedEnter = null;
+    capturedProgress = null;
+    vi.useFakeTimers();
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it.each([0.5, 1])("at progress %s: reveal at 0, cutblocks on 2025, fire at 0", async (progress) => {
+    const { result } = await setupHook();
+    const idx = CHAPTERS.findIndex((c) => c.id === "ending");
+
+    fireEnter(idx);
+    fireProgress(idx, progress);
+    act(() => { flushRaf(); });
+
+    expect(result.current.binaryRevealOpacity).toBe(0);
+    expect(result.current.overlays).toEqual([
+      { source: "cutblocks", year: 2025, opacity: 0.75 },
+      { source: "fire", year: 2025, opacity: 0 },
+    ]);
   });
 });
