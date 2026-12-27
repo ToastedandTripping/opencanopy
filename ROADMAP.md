@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Dec 26: the open licence is credited wherever its data is shown, and the data address returns only listed properties (release 10). Releasing: search, shared links, Back, and what a link gives away about where you are."
+current: "Dec 26: search, shared links and Back work on a first visit, and links give away less (release 11). Releasing: a smaller map file holding only what the public map draws, and the priority deferral layer off."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-12-26
+    item: "Search, shared links and Back RELEASED (release 11: sha=edc79c37e7576dc2d9c1fdb1a0bcbf9fa64e9175 deploy=6b306143afde68be8191403f data_version=none guards=green). A town search and a shared link move the map on a first visit, and nothing moves it after the visitor has. Positions near 'locate me' are rounded in every address and copied link, and the visit counter receives none. Each was seen failing on the previous deploy and passing on this one."
   - date: 2026-12-26
     item: "Open licence credit and a tighter data address RELEASED (release 10: sha=b666c29d3e553f40c2d2e68f36ed77ed81812601 deploy=6b30431c6ebba5444de78dd2 data_version=none guards=green). The map, the footer, /privacy, the PDF and the README credit the Open Government Licence – British Columbia. The data address answers only for listed layers, returns only listed properties, and takes point lookups for watersheds only."
   - date: 2026-12-26
@@ -250,6 +252,7 @@ Plan `.claude/plans/2026-11-small-routed-fixes.md`; Razor review `~/marvin/state
 - **A link shared with every layer off opens on the default for the recipient** (matters once release B makes the default non-empty): the link carries no `layers=`. Parked with VIEWSTATE, which owns what a link carries.
 - **A search made while locate is still waiting for its first fix is pulled back by that fix** (also after a transient position error): MapLibre drops follow mode only from its locked state, and the only other call it offers, `trigger()`, turns the control off.
 - **What a visitor changes before the map exists is dropped from it**: Back before the map appears builds it at the old camera, and a chip tapped then is shown and stored but not written to the address. Main drops the push too; the window is short.
+- **At province zoom, forest age also downloads its four per-class picture sets**, which are drawn only when one class is singled out: about five times the pictures a phone needs. Load a class when it is chosen.
 - **Two Discover picks with the same layers leave one history step**: a push depends on the layers only, so Back skips the first pick.
 
 ### Deferred from measure-fix (2026-11-11)
