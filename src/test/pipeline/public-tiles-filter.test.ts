@@ -65,7 +65,16 @@ describe("the filtered archive", () => {
 });
 
 describe("a file that must not be published", () => {
-  it.each(["source", "metadata", "path", "leftover", "extra-layer", "counts", "tail"])("--check refuses %s", (name) => {
+  it("--verify runs --check as well, and refuses to compare a file with itself", () => {
+    expect(filter("--verify", at("source"), at("metadata")).status).toBe(1);
+    expect(filter("--verify", at("clean"), at("clean")).status).toBe(1);
+  });
+  it("never writes over a file that is there", () => {
+    expect(filter(at("source"), at("clean")).status).toBe(1);
+  });
+  it.each([
+    "source", "metadata", "metadata-fields", "path", "leftover", "extra-layer", "extra-property", "counts", "tail",
+  ])("--check refuses %s", (name) => {
     expect(filter("--check", at(name)).status).toBe(1);
   });
   it.each(["zooms", "missing-tile"])("--verify refuses %s, which --check cannot know about", (name) => {

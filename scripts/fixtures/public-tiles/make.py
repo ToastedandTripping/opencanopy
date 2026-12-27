@@ -19,12 +19,15 @@ f = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(f)
 
 KEEP = ["forest-age", "parks", "tenure-cutblocks", "fire-history"]
+KEY = {"forest-age": "age", "parks": "name", "tenure-cutblocks": "company_id", "fire-history": "FIRE_YEAR"}
 NAME = b"OWNER-NAME-SENTINEL"
 
 
-def layer(name, body=b"x"):
-    n = name.encode()
-    inner = b"\x0a" + f.put(len(n)) + n + b"\x1a" + f.put(len(body)) + body + b"\x78\x02"
+def layer(name, body=b"x", key=None):
+    """A layer with one feature (its bytes are never read) and one property name."""
+    n, key = name.encode(), (key or KEY.get(name, "OWNER_NAME")).encode()
+    inner = b"\x0a" + f.put(len(n)) + n + b"\x12" + f.put(len(body)) + body
+    inner += b"\x1a" + f.put(len(key)) + key + b"\x78\x02"
     return b"\x1a" + f.put(len(inner)) + inner
 
 
@@ -74,6 +77,10 @@ else:
     write(f"{d}/path.pmtiles", tiles, {**meta, "description": "/somewhere/on/a/disk"})
     write(f"{d}/leftover.pmtiles", tiles, meta, data=gzip.compress(layer("mining-claims", NAME)))
     write(f"{d}/extra-layer.pmtiles", [*tiles[:-1], (*tiles[-1][:2], tiles[-1][2] + layer("mining-claims", NAME))], meta)
+    holder = layer("tenure-cutblocks", NAME, "CLIENT_NAME")
+    write(f"{d}/extra-property.pmtiles", [*tiles[:-1], (*tiles[-1][:2], tiles[-1][2] + holder)], meta)
+    fields = [{"id": x["id"], "fields": {"CLIENT_NAME": "String"}} for x in meta["vector_layers"]]
+    write(f"{d}/metadata-fields.pmtiles", tiles, {**meta, "vector_layers": fields})
     write(f"{d}/zooms.pmtiles", tiles, meta, zooms=bytes((0, 9)))
     write(f"{d}/missing-tile.pmtiles", tiles[1:], meta)
     open(f"{d}/counts.pmtiles", "wb").write(raw[:72] + bytes(24) + raw[96:])

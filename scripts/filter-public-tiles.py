@@ -11,7 +11,7 @@ end up empty are dropped, and identical tiles are stored once.
     python3 scripts/filter-public-tiles.py --verify IN.pmtiles OUT.pmtiles
     python3 scripts/filter-public-tiles.py --check OUT.pmtiles
 
---check opens every tile and fails on an unlisted layer, on descriptive text that is not on
+--check opens every tile and fails on an unlisted layer or property, on descriptive text that is not on
 the short list below, and on any byte the archive holds but does not account for.
 deploy-tiles.sh runs it before every upload. --verify is --check, and then a comparison
 with the source at every tile address.
@@ -34,6 +34,13 @@ LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/lib/laye
 PUBLIC_META = {"name", "description", "format", "type", "version", "generator",
                "antimeridian_adjusted_bounds", "vector_layers"}
 NAME = "opencanopy"
+# Every property a published shape may carry. A name of a person or company is not among them.
+FIELDS = {
+    "forest-age": {"age", "class", "species"},
+    "parks": {"designation", "name"},
+    "tenure-cutblocks": {"DISTURBANCE_START_DATE", "PLANNED_GROSS_BLOCK_AREA", "company_id"},
+    "fire-history": {"FIRE_CAUSE", "FIRE_SIZE_HECTARES", "FIRE_YEAR"},
+}
 FDS = {}
 KEEP = set()
 
@@ -146,6 +153,21 @@ def layers(tile):
         i = e
 
 
+def properties(layer):
+    """The property names a layer declares, from its raw bytes."""
+    _, i = varint(layer, 0)
+    n, i = varint(layer, i)
+    end, keys = i + n, set()
+    while i < end:
+        k, i = varint(layer, i)
+        n, i = varint(layer, i)
+        if k & 7 == 2:
+            if k == 0x1A:
+                keys.add(layer[i:i + n].decode())
+            i += n
+    return keys
+
+
 def start(keep):
     KEEP.update(keep)
     FDS.clear()
@@ -178,6 +200,8 @@ def pack(rows):
 
 
 def build(src, dst, keep, procs):
+    if os.path.lexists(dst):
+        raise SystemExit(f"{dst} exists already; move it first")
     h = header(src)
     meta = {k: v for k, v in metadata(src, h).items() if k in PUBLIC_META}
     meta["vector_layers"] = [x for x in meta["vector_layers"] if x["id"] in keep]
@@ -252,7 +276,12 @@ def same(job):
 
 
 def named(job):
-    return {n for n, _ in layers(gzip.decompress(pread(*job)))}
+    """(layer, property) for everything a tile declares, and (layer, None) for the layer itself."""
+    out = set()
+    for name, raw in layers(gzip.decompress(pread(*job))):
+        out.add((name, None))
+        out.update((name, key) for key in properties(raw))
+    return out
 
 
 def check(path, keep, procs):
@@ -260,12 +289,18 @@ def check(path, keep, procs):
     h, bad = header(path), []
     es, meta = entries(path, h), metadata(path, h)
     listed = {x["id"] for x in meta.get("vector_layers", [])}
+    for x in meta.get("vector_layers", []):
+        fields = x.get("fields", {})
+        if (set(x) - {"id", "description", "minzoom", "maxzoom", "fields"} or x.get("description")
+                or not set(fields) <= FIELDS.get(x["id"], set())
+                or not set(fields.values()) <= {"Number", "String", "Boolean", "Mixed"}):
+            bad.append(f"the metadata says more about {x['id']} than its listed properties")
     if listed != set(keep):
         bad.append(f"the metadata lists {sorted(listed)}")
     if set(meta) - PUBLIC_META:
         bad.append(f"extra metadata: {sorted(set(meta) - PUBLIC_META)}")
-    if (meta.get("name"), meta.get("description")) != (NAME, NAME):
-        bad.append("the name or description is the builder's, not ours")
+    if (meta.get("name"), meta.get("description")) != (NAME, NAME) or os.sep in str(meta.get("generator")):
+        bad.append("the name, description or generator is not ours to publish")
 
     # Every byte belongs to the header, a directory, the metadata or a tile in use.
     spans = [(0, HEAD), (h["root"], h["rootlen"]), (h["meta"], h["metalen"]),
@@ -290,7 +325,12 @@ def check(path, keep, procs):
         bad.append("the file does not end where its tiles do")
 
     with Pool(procs, start, (keep,)) as pool:
-        found = set().union(*pool.imap_unordered(named, ((path, h["data"] + o, n) for o, n in tiles), 32))
+        seen = set().union(*pool.imap_unordered(named, ((path, h["data"] + o, n) for o, n in tiles), 32))
+    found = {name for name, key in seen if key is None}
+    extra = sorted(f"{name}.{key}" for name, key in seen
+                   if key is not None and name in keep and key not in FIELDS.get(name, set()))
+    if extra:
+        bad.append(f"properties not on the list: {extra}")
     if found != set(keep):
         bad.append(f"the tiles hold {sorted(found)}")
     print(f"{path}: {len(tiles):,} tiles opened, layers {sorted(found)}")
@@ -299,6 +339,8 @@ def check(path, keep, procs):
 
 def verify(src, dst, keep, procs):
     """At every tile address the kept layers are byte-identical, and nothing else is there."""
+    if os.path.samefile(src, dst):
+        raise SystemExit("the two files are the same file")
     bad = check(dst, keep, procs)
     hs, hd = header(src), header(dst)
     if (hs["zooms"], hs["tail"]) != (hd["zooms"], hd["tail"]):
