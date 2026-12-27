@@ -33,24 +33,41 @@ fi
 
 LOCAL_SIZE=$(stat -c%s "$LOCAL_FILE")
 
-# 3. Idempotency: check if file already exists on R2 with matching size
-REMOTE_SIZE=$(curl -sI "$PUBLIC_URL" | grep -i content-length | awk '{print $2}' | tr -d '\r' || echo "")
-if [[ "$REMOTE_SIZE" == "$LOCAL_SIZE" ]]; then
-  echo "==> $PMTILES_FILE already on R2 with matching size ($((LOCAL_SIZE / 1048576))MB). Skipping upload."
-  exit 0
+# 3. The archive is public: open every tile and refuse one that holds more than
+#    the layers in src/lib/layers/archive-layers.json.
+if ! python3 scripts/filter-public-tiles.py --check "$LOCAL_FILE"; then
+  echo "ERROR: $LOCAL_FILE is not fit to publish. Run it through scripts/filter-public-tiles.py first."
+  exit 1
+fi
+
+# 4. Never replace a published version. Browsers hold byte ranges of the old one,
+#    so a changed archive needs a new number in registry.ts.
+REMOTE_HEAD=$(curl -sI "$PUBLIC_URL" | tr -d '\r')
+REMOTE_STATUS=$(awk 'NR==1 {print $2}' <<<"$REMOTE_HEAD")
+if [[ "$REMOTE_STATUS" == "200" ]]; then
+  REMOTE_SIZE=$(awk 'tolower($1)=="content-length:" {print $2}' <<<"$REMOTE_HEAD")
+  if [[ "$REMOTE_SIZE" == "$LOCAL_SIZE" ]]; then
+    echo "==> $PMTILES_FILE already on R2 with matching size ($((LOCAL_SIZE / 1048576))MB). Skipping upload."
+    exit 0
+  fi
+  echo "ERROR: a different $PMTILES_FILE is already published. Give the new archive a new number."
+  exit 1
+elif [[ "$REMOTE_STATUS" != "404" ]]; then
+  echo "ERROR: could not tell whether $PMTILES_FILE is published (HTTP ${REMOTE_STATUS:-none})."
+  exit 1
 fi
 
 echo "==> Uploading $LOCAL_FILE as $PMTILES_FILE ($((LOCAL_SIZE / 1048576))MB)..."
 
-# 4. Upload to R2 via rclone (supports multipart for files >300MB)
+# 5. Upload to R2 via rclone (supports multipart for files >300MB)
 #    rclone remote "r2" must be configured with R2 S3-compatible credentials
 rclone copyto "$LOCAL_FILE" "r2:${R2_BUCKET}/${PMTILES_FILE}" --progress
 
-# 5. Wait for CDN propagation
+# 6. Wait for CDN propagation
 echo "==> Waiting 10s for CDN propagation..."
 sleep 10
 
-# 6. Verify upload — HEAD request, check 200
+# 7. Verify upload — HEAD request, check 200
 echo "==> Verifying upload..."
 HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --head "$PUBLIC_URL")
 if [[ "$HTTP_STATUS" != "200" ]]; then
@@ -58,7 +75,7 @@ if [[ "$HTTP_STATUS" != "200" ]]; then
   exit 1
 fi
 
-# 7. Verify range requests work (PMTiles requires HTTP Range)
+# 8. Verify range requests work (PMTiles requires HTTP Range)
 RANGE_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -H "Range: bytes=0-511" "$PUBLIC_URL")
 if [[ "$RANGE_STATUS" != "206" ]]; then
   echo "WARN: Range request returned $RANGE_STATUS (expected 206). PMTiles may not work."

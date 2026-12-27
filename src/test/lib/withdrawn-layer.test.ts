@@ -45,13 +45,13 @@ describe.each(NAMES)("a shared link naming %s", (name) => {
   it("restores nothing extra on back or forward", () => {
     const onLayerRestore = vi.fn();
     renderHook(() =>
-      useMapState({ mapRef: { current: null }, enabledLayers: [], activePreset: null, onLayerRestore }),
+      useMapState({ mapRef: { current: null }, map: null, enabledLayers: [], activePreset: null, onLayerRestore }),
     );
     link(`layers=${name},parks`);
     act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
     expect(onLayerRestore).toHaveBeenLastCalledWith(["parks"], null);
 
-    // ([], null) is a no-op in the map page: neither layers nor a preset.
+    // With neither layers nor a preset, the map page shows its default layers.
     link(`layers=${name}`);
     act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
     expect(onLayerRestore).toHaveBeenLastCalledWith([], null);

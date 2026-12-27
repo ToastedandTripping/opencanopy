@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """
-Copy a PMTiles archive keeping only the named layers.
+Write the public tile archive: a copy of a PMTiles archive holding only the layers listed in
+src/lib/layers/archive-layers.json.
 
 Each tile is unpacked just far enough to read its layers' names. A layer that is kept is
 copied byte for byte, so what the map draws cannot change; the rest is left out. Tiles that
 end up empty are dropped, and identical tiles are stored once.
 
-    python3 scripts/filter-public-tiles.py IN.pmtiles OUT.pmtiles --keep forest-age parks ...
-    python3 scripts/filter-public-tiles.py --verify IN.pmtiles OUT.pmtiles --keep ...
+    python3 scripts/filter-public-tiles.py IN.pmtiles OUT.pmtiles
+    python3 scripts/filter-public-tiles.py --verify IN.pmtiles OUT.pmtiles
+    python3 scripts/filter-public-tiles.py --check OUT.pmtiles
+
+--check opens every tile and fails on an unlisted layer, on descriptive text that is not on
+the short list below, and on any byte the archive holds but does not account for.
+deploy-tiles.sh runs it before every upload. --verify is --check, and then a comparison
+with the source at every tile address.
 
 Standard library only. Memory holds the directory, not the tiles.
 """
@@ -21,6 +28,12 @@ import sys
 from multiprocessing import Pool
 
 HEAD = 127
+LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/lib/layers/archive-layers.json")
+# The only metadata a public archive carries. Everything else a tile builder writes there
+# (sample values, build options, paths) describes the source, not what is served.
+PUBLIC_META = {"name", "description", "format", "type", "version", "generator",
+               "antimeridian_adjusted_bounds", "vector_layers"}
+NAME = "opencanopy"
 FDS = {}
 KEEP = set()
 
@@ -91,9 +104,18 @@ def entries(path, h):
     for e in directory(pread(path, h["root"], h["rootlen"])):
         if e[1]:
             out.append(e)
-        else:
-            out += [x for x in directory(pread(path, h["leaf"] + e[2], e[3])) if x[1]]
+            continue
+        leaf = directory(pread(path, h["leaf"] + e[2], e[3]))
+        if not all(x[1] for x in leaf):
+            raise SystemExit(f"{path} nests its leaf directories, which this script does not read")
+        out += leaf
+    if (len(out), sum(e[1] for e in out)) != (h["entries"], h["addressed"]):
+        raise SystemExit(f"{path}: the directory does not match the counts in the header")
     return sorted(out)
+
+
+def metadata(path, h):
+    return json.loads(gzip.decompress(pread(path, h["meta"], h["metalen"])))
 
 
 def layers(tile):
@@ -157,16 +179,12 @@ def pack(rows):
 
 def build(src, dst, keep, procs):
     h = header(src)
-    meta = json.loads(gzip.decompress(pread(src, h["meta"], h["metalen"])))
+    meta = {k: v for k, v in metadata(src, h).items() if k in PUBLIC_META}
     meta["vector_layers"] = [x for x in meta["vector_layers"] if x["id"] in keep]
     missing = set(keep) - {x["id"] for x in meta["vector_layers"]}
     if missing:
         raise SystemExit(f"not in the archive: {sorted(missing)}")
-    # Statistics and build options describe the layers that are gone.
-    for k in ("tilestats", "generator_options", "strategies"):
-        meta.pop(k, None)
-    # The builder writes the path it was run from here.
-    meta["name"] = meta["description"] = "opencanopy"
+    meta["name"] = meta["description"] = NAME
 
     es = entries(src, h)
     where = {(o, n): None for _, _, o, n in es}
@@ -233,9 +251,58 @@ def same(job):
     return want == got
 
 
+def named(job):
+    return {n for n, _ in layers(gzip.decompress(pread(*job)))}
+
+
+def check(path, keep, procs):
+    """Every way this archive holds more than it should, or cannot be read, as lines of text."""
+    h, bad = header(path), []
+    es, meta = entries(path, h), metadata(path, h)
+    listed = {x["id"] for x in meta.get("vector_layers", [])}
+    if listed != set(keep):
+        bad.append(f"the metadata lists {sorted(listed)}")
+    if set(meta) - PUBLIC_META:
+        bad.append(f"extra metadata: {sorted(set(meta) - PUBLIC_META)}")
+    if (meta.get("name"), meta.get("description")) != (NAME, NAME):
+        bad.append("the name or description is the builder's, not ours")
+
+    # Every byte belongs to the header, a directory, the metadata or a tile in use.
+    spans = [(0, HEAD), (h["root"], h["rootlen"]), (h["meta"], h["metalen"]),
+             (h["leaf"], h["leaflen"])]
+    tiles = sorted({(o, n) for _, _, o, n in es})
+    leaves = sorted((e[2], e[3]) for e in directory(pread(path, h["root"], h["rootlen"])) if not e[1])
+    for what, parts, size in (("tile data", tiles, h["datalen"]), ("leaf directories", leaves, h["leaflen"])):
+        end = 0
+        for o, n in parts:
+            if o != end:
+                break
+            end = o + n
+        if end != size:
+            bad.append(f"unused or overlapping bytes in the {what}")
+    end = 0
+    for o, n in spans + [(h["data"], h["datalen"])]:
+        if o != end:
+            bad.append("a gap or overlap between the sections of the file")
+            break
+        end = o + n
+    if end != os.path.getsize(path):
+        bad.append("the file does not end where its tiles do")
+
+    with Pool(procs, start, (keep,)) as pool:
+        found = set().union(*pool.imap_unordered(named, ((path, h["data"] + o, n) for o, n in tiles), 32))
+    if found != set(keep):
+        bad.append(f"the tiles hold {sorted(found)}")
+    print(f"{path}: {len(tiles):,} tiles opened, layers {sorted(found)}")
+    return bad
+
+
 def verify(src, dst, keep, procs):
     """At every tile address the kept layers are byte-identical, and nothing else is there."""
+    bad = check(dst, keep, procs)
     hs, hd = header(src), header(dst)
+    if (hs["zooms"], hs["tail"]) != (hd["zooms"], hd["tail"]):
+        bad.append("the zoom range, bounds or centre differ from the source")
     new = {}
     for tid, run, o, n in entries(dst, hd):
         for t in range(tid, tid + run):
@@ -247,20 +314,31 @@ def verify(src, dst, keep, procs):
             pairs.add(((src, hs["data"] + o, n), new.pop(t, None)))
     extra = len(new)
     with Pool(procs, start, (keep,)) as pool:
-        bad = sum(not ok for ok in pool.imap_unordered(same, pairs, 32))
+        differ = sum(not ok for ok in pool.imap_unordered(same, pairs, 32))
     print(f"checked {addresses:,} addresses, {len(pairs):,} distinct tiles: "
-          f"{bad} differ, {extra} only in the new archive")
-    return bad + extra
+          f"{differ} differ, {extra} only in the new archive")
+    if differ or extra:
+        bad.append("the kept layers are not the source's")
+    return bad
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("src")
-    p.add_argument("dst")
-    p.add_argument("--keep", nargs="+", required=True, metavar="LAYER")
+    p.add_argument("files", nargs="+", metavar="FILE")
     p.add_argument("--procs", type=int, default=2)
-    p.add_argument("--verify", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--verify", action="store_true")
+    mode.add_argument("--check", action="store_true")
     a = p.parse_args()
-    if a.verify:
-        sys.exit(1 if verify(a.src, a.dst, a.keep, a.procs) else 0)
-    build(a.src, a.dst, a.keep, a.procs)
+    if len(a.files) != (1 if a.check else 2):
+        p.error("--check takes one file, everything else takes two")
+    with open(LIST) as f:
+        keep = json.load(f)
+    if not (a.check or a.verify):
+        build(*a.files, keep, a.procs)
+        sys.exit(0)
+    problems = check(*a.files, keep, a.procs) if a.check else verify(*a.files, keep, a.procs)
+    for line in problems:
+        print(f"FAIL: {line}")
+    print("FAIL" if problems else "OK")
+    sys.exit(1 if problems else 0)

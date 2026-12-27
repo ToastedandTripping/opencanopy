@@ -163,7 +163,7 @@ test.describe('Screenshot Regression — 36 BC viewports', () => {
   }
 });
 
-test.describe('Screenshot Regression — 12 layer isolation at BC center', () => {
+test.describe('Screenshot Regression — layer isolation at BC center', () => {
   const CENTER_LAT = 52.0;
   const CENTER_LON = -125.0;
   const CENTER_ZOOM = 7;

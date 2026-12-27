@@ -1317,7 +1317,7 @@ const DataLayer = memo(function DataLayer({ layer, visible, yearFilter, classFil
   }, [visible, loadData, layer.source.type]);
 
   // Layer status is a function of (visible, failed) (R1-03). A hidden layer
-  // reports nothing: the six public layers share one PMTiles source, so one
+  // reports nothing: the public tile layers share one PMTiles source, so one
   // header timeout fails them all, and StatusToast shows every "error" with no
   // visibility check. Turning a failed layer back on restores the error
   // honestly (the source has still not loaded). A visible layer that has not
