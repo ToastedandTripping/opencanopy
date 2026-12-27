@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Dec 26: the open licence is credited wherever its data is shown, and the data address returns only listed properties. Releasing. Next on the map: search, shared links, Back, and what a link gives away about where you are."
+current: "Dec 26: the open licence is credited wherever its data is shown, and the data address returns only listed properties (release 10). Releasing: search, shared links, Back, and what a link gives away about where you are."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-12-26
+    item: "Open licence credit and a tighter data address RELEASED (release 10: sha=b666c29d3e553f40c2d2e68f36ed77ed81812601 deploy=6b30431c6ebba5444de78dd2 data_version=none guards=green). The map, the footer, /privacy, the PDF and the README credit the Open Government Licence – British Columbia. The data address answers only for listed layers, returns only listed properties, and takes point lookups for watersheds only."
   - date: 2026-12-26
     item: "Late tile header RELEASED (release 9: sha=3a5006be59607dac0411270e3a13968a63f21d45 deploy=6b3028fc099c1506f35175a4 data_version=none). A PMTiles header that arrives after 15 s no longer leaves /map's vector layers blank until reload: the layers appear and the notice clears. Seen failing on the previous deploy and passing on this one, with the header held on purpose."
   - date: 2026-11-11
