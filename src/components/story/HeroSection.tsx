@@ -50,7 +50,7 @@ export function HeroSection() {
       {/* Beat 1 — What Exists */}
       <div
         ref={setRef(0)}
-        className="hero-beat hero-visible relative min-h-[100dvh] flex items-center justify-center px-6 overflow-hidden"
+        className="hero-beat hero-visible relative min-h-[100dvh] flex items-center justify-center px-6 pt-16 pb-28 overflow-hidden"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- static export with images.unoptimized: next/image adds wrapper markup with no benefit */}
         <img
@@ -72,7 +72,7 @@ export function HeroSection() {
             OpenCanopy is a public map of BC&apos;s forests, built from the Province&apos;s own records.
           </p>
           <h1
-            className="text-4xl md:text-6xl lg:text-7xl font-semibold text-white tracking-tight leading-[1.1]"
+            className="text-3xl md:text-5xl lg:text-6xl font-semibold text-white tracking-tight leading-[1.1]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             British Columbia has a coastal rainforest known around the world, and
