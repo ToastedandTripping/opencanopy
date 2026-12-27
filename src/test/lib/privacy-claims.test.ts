@@ -32,7 +32,7 @@ describe("privacy page claims are true of the code", () => {
     expect(tracker).not.toMatch(/document\.cookie/);
     expect(tracker).not.toMatch(/localStorage/);
     expect(tracker).toMatch(/sessionStorage/);
-    expect(privacy).toMatch(/sessionStorage/);
+    expect(privacy).toMatch(/session storage/);
     expect(privacy).toMatch(/No cookies are set/);
   });
 
@@ -40,13 +40,17 @@ describe("privacy page claims are true of the code", () => {
     const tracker = readFileSync(trackerPath, "utf-8");
     // Fields the tracker actually collects (getScreenInfo + trackPageView).
     for (const [field, disclosure] of [
-      ["screenWidth", /screen (and viewport )?size/i],
-      ["referrer", /referr/i],
-      ["pageUrl", /page (URL|address|views)/i],
+      ["screenWidth", /size of your screen and browser window/i],
+      ["referrer", /address of the page that linked here/i],
+      ["pageUrl", /page address/i],
     ] as const) {
       expect(tracker, `tracker no longer sends ${field}; update this test and the page`).toMatch(new RegExp(field));
       expect(privacy, `the page does not disclose ${field}`).toMatch(disclosure);
     }
+  });
+
+  it("promises no deletion period, since none runs yet", () => {
+    expect(privacy).not.toMatch(/12 months|deleted after/i);
   });
 
   it("the page names where events are received", () => {
