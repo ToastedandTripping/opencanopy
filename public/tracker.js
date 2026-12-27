@@ -130,6 +130,11 @@
         }
     }
 
+    // Where a link goes, without its query or fragment: those can hold a map position.
+    function linkPage(link) {
+        return link.href ? link.origin + link.pathname : null;
+    }
+
     // Track clicks on specific elements
     function trackClicks() {
         document.addEventListener('click', function(e) {
@@ -138,7 +143,7 @@
             if (target) {
                 trackEvent('cta_click', {
                     text: target.textContent.trim(),
-                    href: target.href || null,
+                    href: linkPage(target),
                     class: target.className
                 });
             }
@@ -148,7 +153,7 @@
             if (navLink) {
                 trackEvent('nav_click', {
                     text: navLink.textContent.trim(),
-                    href: navLink.href || null
+                    href: linkPage(navLink)
                 });
             }
 
@@ -178,7 +183,7 @@
             const link = e.target.closest('a[href]');
             if (link && link.hostname !== window.location.hostname && link.href.startsWith('http')) {
                 trackEvent('outbound_click', {
-                    url: link.href,
+                    url: link.hostname, // the site only, never which page on it
                     text: link.textContent.trim()
                 });
             }

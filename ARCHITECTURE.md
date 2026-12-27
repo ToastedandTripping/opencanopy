@@ -139,6 +139,41 @@ Not covered: a WFS-only layer's fetch still in flight
 when it is hidden writes its status afterwards (no WFS-only layer is on
 /map; ROADMAP Parking Lot).
 
+## Open comment periods (`/comment`)
+
+The logging and road plans open for public comment in BC, with the last day to
+comment on each. The Province's Forest Operations Map API sends no
+cross-origin header, so a browser cannot call it, and
+`netlify/functions/comment-periods.mts` (`GET /api/comment-periods`) does. It
+reads the list of open plans and then each plan's record, and answers with
+facts and nothing else: the plan's name and number, the holder as recorded, the
+district, the dates, and the Province's marker rounded to two decimals.
+
+- One copy serves everyone, and a good list is kept for up to a day for when
+  the Province cannot be reached. The function limits how often it calls; how
+  is in the file's own header.
+- An empty or badly broken list is a failure, never a list, so the page cannot
+  read an outage as "nothing is planned".
+- `node scripts/comment-feed.mjs off` takes the list down without a deploy and
+  `on` brings it back. It needs the site's id in `NETLIFY_SITE_ID`, and works
+  with a Netlify token or, with none set, through the logged-in `netlify`
+  command (which cannot reach a draft's store, so a trial needs the token). The
+  file's header has the rest. A switch that cannot be read also takes the list
+  down, and says so under its own reason.
+
+The page is part of the static export and asks for the list in the browser: on
+arrival, each minute while it is in view, and on return. A plan leaves once its
+last day has passed in BC, read as a fixed UTC-7
+(`src/lib/comment-periods/dates.ts` is the only place a deadline is worked
+out). A list over four hours old shows its age, and one over a day old is not
+shown. A chosen town stays in the page's memory: it is never put in the address,
+and the only request it goes into is the search box's, to the geocoder.
+
+Sorting, grouping and the clock are in `src/lib/comment-periods/list.ts`, every
+sentence is in `words.ts` beside it, and the components are in
+`src/components/comment/`. The page uses the map's `SearchBar` in its `page`
+variant.
+
 ## The WFS proxy
 
 `netlify/edge-functions/wfs-proxy.ts` (`/api/wfs`) is the only client path to
@@ -271,9 +306,11 @@ regression (`audit:visual`, needs a dev server) and the production monitor
 ## Layout
 
 ```
-src/app/            routes (map shell at /map, story at /, privacy, OG images)
+src/app/            routes (map shell at /map, story at /, comment periods at /comment,
+                    privacy, OG images)
 src/components/     map/ (CanopyMap, DataLayer, legend, popup, draw, timeline)
-                    panels/ (layers, calculator, hotspots), story/, landing/, ui/
+                    panels/ (layers, calculator, hotspots), story/, landing/, ui/,
+                    comment/
 src/hooks/          state hooks + useDragDismiss
 src/contexts/       LoadingContext (per-layer status model)
 src/data/           chapters (story), companies (licensee SSOT), hotspots,
@@ -288,7 +325,7 @@ src/lib/            layers/ (registry, presets, forest-age-palette.json),
                     popup-keys), keyboard/ (map shortcuts), math/ (interpolation),
                     react/ (merge-refs)
 src/test/           unit + audit suites (vitest), mocks/maplibre
-netlify/            edge functions (wfs-proxy)
+netlify/            edge functions (wfs-proxy), functions (comment-periods)
 scripts/            pipeline v2, raster builder, audit suite,
                     release tooling (release-ledger.mjs, lib/, hooks/pre-push)
                     heavy-build lock (heavy-run.mjs; see Heavy builds)

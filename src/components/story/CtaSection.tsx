@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { STORY_END_CAMERA } from "@/data/chapters";
 import { buildMapHash } from "@/lib/story/map-hash";
 import { Footer } from "@/components/landing/Footer";
@@ -45,6 +46,13 @@ export function CtaSection() {
               Explore the Map
             </a>
           </div>
+
+          <p className="mt-8 max-w-xl mx-auto text-sm text-zinc-400 leading-relaxed">
+            The next cutblocks are still on paper, and the public can comment on them.{" "}
+            <Link href="/comment" className="text-zinc-300 hover:text-white underline underline-offset-2 transition-colors">
+              See which plans are open and how long each has left.
+            </Link>
+          </p>
 
           {/* Divider: 1px rule between CTA group and provenance block.
               Color: var(--color-surface-2) = #1a1a1f. Jen gates at Stage 3 whether

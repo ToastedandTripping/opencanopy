@@ -1,0 +1,683 @@
+/*
+ * A printed notice column: no cards, boxes or icons. Phone first; two columns
+ * inside each group from 768px, search beside the list from 1024px.
+ * These rules are unlayered, so they win over Tailwind's utilities.
+ */
+
+.page {
+  --hi: #fff;
+  --name: #ededed;
+  --body: #d4d4d8;
+  --quiet: #9f9fa9;
+  --rule: rgba(255, 255, 255, 0.2);
+  --hair: rgba(255, 255, 255, 0.08);
+  min-height: 100vh;
+  background: var(--color-surface-0);
+  color: var(--body);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.page p {
+  text-wrap: pretty;
+}
+
+.page a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 150ms;
+}
+
+.page :focus-visible:not(input) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.title {
+  margin-top: 12px;
+  font: 600 clamp(28px, 8.7vw, 34px) / 1.18 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--hi);
+  text-wrap: balance;
+}
+
+/* Keeps the search box still when the count replaces the loading line. */
+.slot {
+  max-width: 640px;
+  margin-top: 12px;
+  min-height: 72px;
+}
+
+.slot b {
+  font-weight: 600;
+  color: var(--hi);
+}
+
+.age {
+  color: var(--hi);
+}
+
+.outage {
+  margin-top: 12px;
+}
+
+.message {
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--name);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  padding: 12px 24px;
+  line-height: 22px;
+  border-radius: 12px;
+  background: #34d399;
+  color: #000;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: #6ee7b7;
+}
+
+.page .button:focus-visible {
+  border-radius: 12px;
+}
+
+/* The search box's clear button, ringed inside the box. */
+.page button:focus-visible {
+  border-radius: 9999px;
+  outline-offset: -4px;
+}
+
+.why {
+  max-width: 640px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+/* The padding makes a 44px target and the margins give the space back. */
+.jump {
+  display: inline-block;
+  margin: 3px 0 -15px;
+  padding: 6px 0 16px;
+  font-size: 15px;
+  line-height: 23px;
+  text-decoration-line: underline;
+}
+
+.columns,
+.single {
+  margin-top: 24px;
+}
+
+/* Clear of the top edge when the page scrolls to the search box. */
+.columns {
+  scroll-margin-top: 12px;
+}
+
+.side {
+  max-width: 640px;
+}
+
+.sorted {
+  min-height: 40px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--quiet);
+}
+
+.geocoder {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--quiet);
+}
+
+.note {
+  max-width: 640px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.list {
+  margin-top: 24px;
+}
+
+.waiting {
+  min-height: 60vh;
+}
+
+/* ── What a group has in common ──────────────────────────── */
+
+.key {
+  position: relative;
+  margin: 0 -24px;
+  padding: 10px 24px;
+  background: var(--color-surface-0);
+  border-bottom: 1px solid var(--rule);
+  font: 400 20px / 26px var(--font-display);
+  color: var(--quiet);
+}
+
+.key span,
+.key b,
+.deadline span,
+.deadline b {
+  white-space: nowrap;
+}
+
+.key b,
+.deadline b {
+  font-weight: 600;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A town's name, and the last-day sentence, may wrap. */
+.key .from,
+.deadline .tag {
+  white-space: normal;
+}
+
+.key .whole,
+.deadline .whole {
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .key {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+/* Not on a zoomed or landscape screen, where it would eat the view. */
+@media (min-height: 480px) {
+  .key {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
+/* The last day is told by inversion, not by colour. */
+.key.today {
+  background: var(--name);
+  color: var(--color-surface-0);
+  font-weight: 600;
+  /* Still an edge when forced colours drop the fill. */
+  border: 2px solid transparent;
+  border-width: 2px 0;
+}
+
+.oneDay {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--name);
+  border-radius: 4px;
+}
+
+.key .left .oneDay {
+  display: inline-block;
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.key.plain {
+  position: static;
+  font: 400 15px / 22px var(--font-body);
+  color: var(--body);
+}
+
+/* ── A plan ──────────────────────────────────────────────── */
+
+.row {
+  padding-top: 12px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--hair);
+}
+
+.name {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--name);
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.number {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--quiet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadline {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--quiet);
+}
+
+.deadline.undated {
+  color: var(--body);
+}
+
+.deadline .oneDay {
+  line-height: 18px;
+}
+
+.deadline .tag {
+  display: inline-block;
+  padding: 0 8px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: var(--name);
+  color: var(--color-surface-0);
+  font-weight: 600;
+}
+
+.holder,
+.district,
+.timberSales {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--quiet);
+}
+
+.holder {
+  margin-top: 2px;
+}
+
+.holder span {
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.timberSales {
+  margin: 4px 0;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.record,
+.mapLink {
+  display: block;
+  min-height: 44px;
+  padding: 10px 0 8px;
+  /* Clear of the sticky heading when tabbed to. */
+  scroll-margin-top: 88px;
+}
+
+.record {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #34d399;
+  text-decoration-line: underline;
+}
+
+.record:visited {
+  color: var(--quiet);
+}
+
+.record:hover {
+  color: #6ee7b7;
+}
+
+.mapLink {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--quiet);
+}
+
+.mapLink u {
+  color: var(--body);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a.mapLink:hover u {
+  color: var(--hi);
+}
+
+@media (max-width: 359px) {
+  .links {
+    column-gap: 16px;
+  }
+}
+
+/* ── After the list ──────────────────────────────────────── */
+
+.after {
+  max-width: 62ch;
+  margin-top: 48px;
+}
+
+.after > p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.useful {
+  margin-top: 40px;
+}
+
+.useful h2 {
+  font: 600 24px / 30px var(--font-display);
+  color: var(--hi);
+  text-wrap: balance;
+  scroll-margin-top: 24px;
+}
+
+.useful p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 26px;
+}
+
+@media (pointer: coarse) {
+  .page footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ── Narrower ────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  /* A group's notice is ruled off from the plan above, not from its own. */
+  .group:not(:first-child) {
+    margin-top: 16px;
+  }
+
+  .key.plain {
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+    padding: 14px 24px 0;
+  }
+
+  .key.plain + ul .row:first-child {
+    padding-top: 6px;
+  }
+
+  /* A town's name moves down whole. */
+  .key .from {
+    display: inline-block;
+  }
+
+  .links {
+    margin-top: 6px;
+  }
+
+  .record,
+  .mapLink {
+    padding-top: 6px;
+  }
+}
+
+/* Where the group heading sticks, nothing tabbed to stops under it. */
+@media (max-width: 767px) and (min-height: 480px) {
+  html:has(.page) {
+    scroll-padding-top: 88px;
+  }
+
+  /* These two take that back: they land 12px and 24px down. */
+  .columns {
+    scroll-margin-top: -76px;
+  }
+
+  .useful h2 {
+    scroll-margin-top: -64px;
+  }
+}
+
+/* The count takes a line more here. */
+@media (max-width: 359px) {
+  .slot {
+    min-height: 96px;
+  }
+}
+
+/* ── Wider ───────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 40px;
+    line-height: 46px;
+  }
+
+  .why,
+  .jump {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .slot {
+    min-height: 48px;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+    column-gap: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .key {
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .key span,
+  .key b {
+    display: block;
+  }
+
+  .key > b {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .key .left b {
+    display: inline;
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .key .whole {
+    display: inline;
+  }
+
+  .key.today {
+    padding: 10px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .row {
+    padding: 18px 0 10px;
+  }
+
+  .row:first-child {
+    padding-top: 0;
+  }
+
+  .links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .record,
+  .mapLink {
+    min-height: 0;
+    padding: 6px 0;
+  }
+
+  .useful h2 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 480px) {
+  .key {
+    top: 24px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .note {
+    margin-bottom: 18px;
+  }
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .links {
+    margin-top: 6px;
+  }
+
+  .record,
+  .mapLink {
+    padding: 2px 0 6px;
+  }
+}
+
+@media (min-width: 768px) and (pointer: coarse) {
+  .record,
+  .mapLink {
+    min-height: 44px;
+    padding: 12px 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .back {
+    margin-top: 24px;
+  }
+
+  .title {
+    margin-top: 24px;
+    font-size: 52px;
+    line-height: 58px;
+  }
+
+  .slot {
+    max-width: none;
+    margin-top: 16px;
+    min-height: 26px;
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .why {
+    max-width: 680px;
+  }
+
+  .name {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .columns,
+  .single {
+    margin-top: 40px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr);
+    column-gap: 56px;
+    scroll-margin-top: 24px;
+  }
+
+  .side {
+    align-self: start;
+    max-width: none;
+  }
+
+  .list {
+    margin-top: 0;
+  }
+
+  .columns > .after {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 480px) {
+  .side {
+    position: sticky;
+    top: 24px;
+    /* The results list opens over what follows. */
+    z-index: 20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page a {
+    transition: none;
+  }
+}
+
+/* The page is built with the loading state in it; none of that applies here. */
+@media (scripting: none) {
+  .needsJs {
+    display: none;
+  }
+
+  /* With no search column, nothing should be indented past it. */
+  .columns {
+    display: block;
+  }
+}

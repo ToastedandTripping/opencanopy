@@ -428,3 +428,196 @@ describe("SearchBar accessibility (D1)", () => {
     expect(input.getAttribute("aria-expanded")).toBe("true");
   });
 });
+
+// The comment-period page renders this same box with its own words.
+describe("SearchBar optional words and place name", () => {
+  const oneTown = {
+    json: async () => ({
+      features: [{ id: "1", text: "Exampleville", place_type: ["place"], center: [-123.1, 49.28] }],
+    }),
+  };
+
+  async function keyed() {
+    vi.stubEnv("NEXT_PUBLIC_MAPTILER_KEY", "test-key");
+    vi.resetModules();
+    return (await import("./SearchBar")).SearchBar;
+  }
+
+  const textInput = (container: HTMLElement) => container.querySelector('input[type="text"]') as HTMLInputElement;
+  const opener = (container: HTMLElement) => container.querySelector("button") as HTMLButtonElement;
+
+  it("without them reads as it does on the map", async () => {
+    const SearchBar = await keyed();
+    const { container } = render(<SearchBar onLocationSelect={vi.fn()} />);
+    expect(container.querySelector("label")).toBeNull();
+    expect(textInput(container).getAttribute("aria-label")).toBe("Search for a location");
+    expect(textInput(container).getAttribute("placeholder")).toBe("Search location...");
+    expect(opener(container).getAttribute("aria-label")).toBe("Search for a location");
+    expect(opener(container).textContent).toBe("Search location...");
+  });
+
+  it("shows a label that names the input", async () => {
+    const SearchBar = await keyed();
+    const { container } = render(<SearchBar onLocationSelect={vi.fn()} label="Your town" />);
+    const label = container.querySelector("label") as HTMLLabelElement;
+    expect(label.textContent).toBe("Your town");
+    expect(textInput(container).id).toBeTruthy();
+    expect(label.htmlFor).toBe(textInput(container).id);
+    // An aria-label would replace the visible words as the input's name.
+    expect(textInput(container).getAttribute("aria-label")).toBeNull();
+  });
+
+  it("shows the hint inside the box and on the small-screen button", async () => {
+    const SearchBar = await keyed();
+    const { container } = render(
+      <SearchBar onLocationSelect={vi.fn()} label="Your town" hint="Search a town or place in BC" />,
+    );
+    expect(textInput(container).getAttribute("placeholder")).toBe("Search a town or place in BC");
+    expect(opener(container).textContent).toBe("Search a town or place in BC");
+    expect(opener(container).getAttribute("aria-label")).toBeNull();
+  });
+
+  it("says its own not-found text, on screen and to a screen reader", async () => {
+    const SearchBar = await keyed();
+    mockFetchOnce({ json: async () => ({ features: [] }) });
+    const { container } = render(
+      <SearchBar onLocationSelect={vi.fn()} notFoundText="No place by that name was found." />,
+    );
+
+    await search(textInput(container), "nowhere-in-particular");
+
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("No place by that name was found.");
+    expect(container.textContent?.match(/No place by that name was found\./g)).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/No matches in BC/);
+  });
+
+  it("passes the chosen place's name beside the position, whose arguments are unchanged", async () => {
+    const SearchBar = await keyed();
+    mockFetchOnce(oneTown);
+    const onLocationSelect = vi.fn();
+    const onPlaceName = vi.fn();
+    const { container } = render(<SearchBar onLocationSelect={onLocationSelect} onPlaceName={onPlaceName} />);
+
+    await search(textInput(container), "exampleville");
+    expect(onPlaceName).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('[role="option"]') as HTMLElement);
+
+    expect(onPlaceName).toHaveBeenCalledExactlyOnceWith("Exampleville");
+    expect(onLocationSelect).toHaveBeenCalledExactlyOnceWith(-123.1, 49.28, 12);
+  });
+});
+
+// The same box laid into a document.
+describe("SearchBar on a page, and unchanged over the map", () => {
+  const twoTowns = {
+    json: async () => ({
+      features: [
+        { id: "1", text: "Exampleville", place_type: ["place"], center: [-123.1, 49.28] },
+        { id: "2", text: "Sampleton", place_type: ["place"], center: [-125, 55] },
+      ],
+    }),
+  };
+
+  async function keyed() {
+    vi.stubEnv("NEXT_PUBLIC_MAPTILER_KEY", "test-key");
+    vi.resetModules();
+    return (await import("./SearchBar")).SearchBar;
+  }
+
+  const textInput = (container: HTMLElement) => container.querySelector('input[type="text"]') as HTMLInputElement;
+  const enter = async (input: HTMLElement) => {
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Enter" });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  };
+
+  it("is never a button to open, and its text is 16px so a phone does not zoom", async () => {
+    const SearchBar = await keyed();
+    const { container } = render(<SearchBar variant="page" onLocationSelect={vi.fn()} label="Your town" />);
+    expect(container.querySelector("button")).toBeNull();
+    expect(container.querySelector(".hidden")).toBeNull();
+    expect(textInput(container).className).toContain("text-base");
+    expect(textInput(container).className).not.toContain("text-sm");
+  });
+
+  it("over the map, Enter on an open list with nothing highlighted searches again and picks nothing", async () => {
+    const SearchBar = await keyed();
+    const fetchMock = mockFetchOnce(twoTowns);
+    const onLocationSelect = vi.fn();
+    const { container } = render(<SearchBar onLocationSelect={onLocationSelect} />);
+    await search(textInput(container), "ville");
+    await enter(textInput(container));
+    expect(onLocationSelect).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(textInput(container).getAttribute("enterkeyhint")).toBeNull();
+  });
+
+  it("on a page the same Enter takes the first", async () => {
+    const SearchBar = await keyed();
+    mockFetchOnce(twoTowns);
+    const onLocationSelect = vi.fn();
+    const { container } = render(<SearchBar variant="page" onLocationSelect={onLocationSelect} />);
+    await search(textInput(container), "ville");
+    await enter(textInput(container));
+    expect(onLocationSelect).toHaveBeenCalledExactlyOnceWith(-123.1, 49.28, 12);
+  });
+
+  it("tells the page when the box is cleared, by its button or by hand, and only then", async () => {
+    const SearchBar = await keyed();
+    const onClear = vi.fn();
+    const { container } = render(<SearchBar variant="page" onLocationSelect={vi.fn()} onClear={onClear} />);
+    fireEvent.change(textInput(container), { target: { value: "ville" } });
+    expect(onClear).not.toHaveBeenCalled();
+    fireEvent.change(textInput(container), { target: { value: "" } });
+    expect(onClear).toHaveBeenCalledTimes(1);
+    fireEvent.change(textInput(container), { target: { value: "ville" } });
+    fireEvent.click(container.querySelector('button[aria-label="Clear search"]') as HTMLElement);
+    expect(onClear).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["on a page", "page" as const],
+    ["over the map", undefined],
+  ])("writes the geocoder's type codes as words %s", async (_where, variant) => {
+    const SearchBar = await keyed();
+    mockFetchOnce({
+      json: async () => ({
+        features: [
+          { id: "1", text: "Sample Town", place_type: ["municipal_district"], center: [-123.1, 49.28] },
+          { id: "2", text: "Sample Peak", place_type: ["major_landform"], context: [{ text: "Sample_Range" }], center: [-125, 55] },
+          { id: "3", text: "Sample Area", place_type: ["joint_municipal_district"], center: [-124, 50] },
+        ],
+      }),
+    });
+    const { container } = render(<SearchBar variant={variant} onLocationSelect={vi.fn()} />);
+
+    await search(textInput(container), "sample");
+
+    const regions = [...container.querySelectorAll('[role="option"]')].map(
+      (option) => option.querySelector(".text-xs")?.textContent,
+    );
+    expect(regions).toEqual(["Municipal district", "Major landform \u00b7 Sample Range", "Joint municipal district"]);
+  });
+
+  it("on a page, rings the box for its input only, so the clear button is ringed alone", async () => {
+    const SearchBar = await keyed();
+    const { container } = render(<SearchBar variant="page" onLocationSelect={vi.fn()} />);
+    const box = textInput(container).parentElement!;
+    expect(box.className).toContain("has-[input:focus]:outline-2");
+    expect(box.className).not.toContain("focus-within:");
+  });
+
+  it.each([
+    ["on a page", "page" as const, "Search failed. Try again."],
+    ["over the map", undefined, "Search failed. Try again."],
+  ])("says a failed search in the words used %s", async (_where, variant, words) => {
+    const SearchBar = await keyed();
+    mockFetchOnce({ ok: false, status: 502 });
+    const { container } = render(<SearchBar variant={variant} onLocationSelect={vi.fn()} />);
+    await search(textInput(container), "vancouver");
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(words);
+    expect(container.textContent?.split(words)).toHaveLength(3);
+  });
+});

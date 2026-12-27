@@ -1,10 +1,12 @@
 ---
 status: in-progress
-current: "Dec 26: developer tools with security advisories updated (release 13). Releasing: the landing page's map draws again, and the site's words say what the record shows."
+current: "Dec 27: the landing page's map draws again, and the site's words say what the record shows (release 14). Releasing: the page of logging and road plans open for public comment."
 next: "Brief 2026-11-10: the PMTiles header timeout on slow devices (owed, its own item); then G1 per beta-resequence.md: OPS monitoring, M1a map plumbing (charter gate: goal 1; includes the URL-hash subscription and the deep-link camera), S0a copy and privacy (incl. the hero subline), S0b dated-only overlays (regenerates the story frames with the drawn-area cap, one heavy build), then the film and the calculator redesign K (charter gate: goal 3). Goal 2 is built during the beta (charter gate, DECISIONS 2026-10-23)."
 testing: null
 pinned: false
 shipped:
+  - date: 2026-12-27
+    item: "The landing page's map draws again and the approved wording is in, RELEASED (release 14: sha=0ee50ab0a096231d88fdb28798d3994d29bad189 deploy=6b311f07ee325d8cc85e9734 data_version=none guards=green)."
   - date: 2026-12-26
     item: "Developer tools with security advisories updated, RELEASED (release 13: sha=a75c9488b6ff664e7e51f26eea0cdacdb612ef14 deploy=6b3077d181fe2ec1a31a2058 data_version=none guards=green)."
   - date: 2026-12-26
@@ -127,7 +129,9 @@ where a routine hand-off rewrite could have dropped it). Rulings and constraints
 - **CSP is report-only, not enforcing.** The enforce-flip is gated behind a cold-cache/incognito/mobile console watch that hasn't happened yet.
 - **GFW decode-shader endgame** (year-encoded raster + custom WebGL shader for the scroll-story) -- feasibility study done, encoding spec frozen, held behind the pre-committed scroll-story Phase-3 gate (ruling in `.claude/DECISIONS.md`).
 - **The /map improvement program** is fully designed but not started: a small-win MapLibre `global-state` batch, then Phases B (harvest consolidation + accountability), C (color/threat re-spine), D (proposed-logging FOM layer, probed and GO), E (layer architecture). Research lives at `~/marvin/research/opencanopy-map-layering-comms-20260717/` (PLAN.md + 4 lens files + probe outputs). Each phase needs its own plan-mode + Fable critic + relay, on Lee's go. Sequencing is an open question in `.claude/handoff.md`.
-- **FOM watch: the comment-period alert persona (2026-09-11).** Lee, 2026-09-11: OpenCanopy is allowed to advocate ("I don't mind that it becomes a tool of change"). Watch every open Forest Operations Map comment period in the province through the FOM public API (no scraping needed), publish plain-language alerts with the deadline, the hectares and a comment scaffold, and hand Lee a reviewed post for Facebook groups and Reddit, semi-automated with one review step. Phase D of the /map program (the proposed-logging layer, probed GO) grows a time axis here. Detail: `### Deferred from 2026-10 — path to beta (Lee, 2026-10-23; `.claude/plans/audit-remediation-2026-10/beta-resequence.md`)
+- **FOM watch: comment-period alerts (2026-09-11).** Lee, 2026-09-11: OpenCanopy is allowed to advocate ("I don't mind that it becomes a tool of change"). The province-wide page of plans open for comment is built (`/comment`, December 2026) and is off this list. Still parked: the map layer coloured by days remaining, alerts and reviewed posts for Facebook groups and Reddit, a feed, per-district pages, and "Use my location". Detail: `### Deferred from 2026-09-11 — FOM watch` below.
+
+### Deferred from 2026-10 — path to beta (Lee, 2026-10-23; `.claude/plans/audit-remediation-2026-10/beta-resequence.md`)
 
 Built during the beta, in the order the plan gives:
 - **B′** the accountability view (Phase B rebase plus tenure attribution, ruling H).
@@ -157,8 +161,6 @@ Deferred from the DataLayer public-path relay (2026-11-10): seven items, detail 
 Deferred from the react-map-gl 8.1.3 relay (2026-11-10): five items, detail in `### Deferred from react-map-gl-813 (2026-11-10)` below.
 Deferred from the small routed fixes relay (2026-11-11): six items, detail in `### Deferred from small-routed-fixes (2026-11-11)` below.
 Deferred from MEASURE (2026-11-11): five items, detail in `### Deferred from measure-fix (2026-11-11)` below.
-
-### Deferred from 2026-09-11 — FOM watch` below. Grill before planning; the charter needs Lee's amendment first (advocacy is not in it).
 
 ### Deferred — known, unscheduled
 
@@ -192,15 +194,17 @@ Angular app over a public JSON API; the whole system is open source, Apache 2.0,
 - Locked (403): `/api/public-notice/*` (the notice text) and `/api/project/metrics/{id}` (comment
   counts). The persona cannot say "only four people have commented", which is the most motivating
   line there is; the newspaper legal notice remains the only source of the licensee's contact.
-- Caught in passing: the newspaper notice said comments close Sep 25, the API says Sep 26. A
-  watcher sees that; a person does not.
+- The newspaper notice said comments close Sep 25 and the API says Sep 26. They agree: the notice
+  gives the last day to comment, and the API's closed date is the first day comments are no longer
+  taken. `lastCommentDay` in `src/lib/comment-periods/dates.ts` is the one place that subtracts.
 
 **Shape (the 110% version; scope down from here).**
 1. *Watcher.* Poll the summary daily, diff against the last snapshot, emit events: newly opened,
    closing in 7 days, closing in 48 hours, moved to finalized. Enrich with detail, polygons,
    hectares, road km, district and nearest named place. Cost is negligible.
-2. *A feed people can subscribe to.* A page on opencanopy.ca per district and province-wide, RSS,
-   an email digest. The reliable channel; nobody can ban it.
+2. *A feed people can subscribe to.* The province-wide page is built (`/comment`). Parked: a page
+   per district, RSS, an email digest, and "Use my location". The reliable channel; nobody can ban
+   it.
 3. *The persona.* An OpenCanopy-owned Facebook page posts through the Pages API. Groups and Reddit
    are the real audience and both treat automation as spam (Reddit allows flagged bots only where a
    subreddit permits). So: the persona drafts, a human (Lee) reviews and crossposts, one tap a day.
@@ -209,14 +213,14 @@ Angular app over a public JSON API; the whole system is open source, Apache 2.0,
 4. *The how-to-comment kit.* Every alert links the portal record and carries a short guide plus a
    comment scaffold adapted to the block (the Wilson Lake one exists in the 2026-09-11 marvin
    session log). The scaffold is what turns a reader into a commenter.
-5. *The map.* Phase D's FOM polygons coloured by days remaining, so /map itself becomes the alert.
+5. *The map (parked).* Phase D's FOM polygons coloured by days remaining, so /map itself becomes the alert.
 
 **Constraints already ruled that bind here.** Neutral proponent language (Phase D honest-framing
 spec: some proponents are First Nations forestry partnerships); a public number must be
 reproducible from the shipped data (DECISIONS, 2026-09-02) — hectares come from the API's own
 `plannedAreaHa`, never from a post.
 
-**Open before planning.** (a) The charter amendment wording. (b) Whether the feed lives in this
+**Open before planning.** (a) Settled 2026-09-11: advocacy is in the charter. (b) Whether the feed lives in this
 repo (Next.js on Netlify, scheduled function) or beside it. (c) Which groups and subreddits, and
 under whose account. (d) Whether the weak version — a bot that spams groups and is banned in a week
 — is fenced by design, not by hoping.

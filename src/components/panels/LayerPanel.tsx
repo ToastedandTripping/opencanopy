@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type RefObject } from "react";
 import type { LayerCategory, LayerDefinition } from "@/types/layers";
 import { LAYER_REGISTRY_AVAILABLE as LAYER_REGISTRY } from "@/lib/layers";
 import { useDragDismiss } from "@/hooks/useDragDismiss";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
+import { TITLE as COMMENT_PAGE_TITLE } from "@/lib/comment-periods/words";
 import { mergeRefs } from "@/lib/react/merge-refs";
 
 // ── Types ───────────────────────────────────────────────────
@@ -265,6 +267,17 @@ function CategorySection({
   );
 }
 
+function CommentPageLink() {
+  return (
+    <Link
+      href="/comment"
+      className="flex items-center min-h-[44px] md:min-h-0 md:py-1 text-xs text-zinc-300 hover:text-white underline underline-offset-2 transition-colors"
+    >
+      {COMMENT_PAGE_TITLE}
+    </Link>
+  );
+}
+
 // ── Main Panel ──────────────────────────────────────────────
 
 /**
@@ -339,6 +352,10 @@ export function LayerPanel({
           {layersByCategory.map(({ config, layers }) => (
             <CategorySection key={config.id} config={config} layers={layers} enabledLayers={enabledLayers} onToggleLayer={onToggleLayer} defaultOpen={true} />
           ))}
+          {/* Inside the scrolling list: a fixed line would leave no whole row on a short screen. */}
+          <div className="px-2 pt-2">
+            <CommentPageLink />
+          </div>
         </div>
         <div className="px-4 py-2 border-t border-white/5 shrink-0">
           <p className="text-[10px] text-zinc-400">{enabledLayers.length} of {LAYER_REGISTRY.length} layers active</p>
@@ -367,6 +384,10 @@ export function LayerPanel({
           {layersByCategory.map(({ config, layers }) => (
             <CategorySection key={config.id} config={config} layers={layers} enabledLayers={enabledLayers} onToggleLayer={onToggleLayer} defaultOpen={true} />
           ))}
+          {/* Inside the scrolling list: a fixed line would leave no whole row on a short screen. */}
+          <div className="px-2 pt-2">
+            <CommentPageLink />
+          </div>
         </div>
         <div className="px-4 py-2 border-t border-white/5 shrink-0">
           <p className="text-[10px] text-zinc-400">{enabledLayers.length} of {LAYER_REGISTRY.length} layers active</p>

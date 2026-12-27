@@ -2,7 +2,12 @@ import Link from "next/link";
 import { DataLicence } from "@/components/ui/DataLicence";
 import { METHODOLOGY_URL } from "@/lib/site-links";
 
-export function Footer() {
+export function Footer({
+  openLicence = true,
+}: {
+  /** False leaves out the Open Government Licence sentence. */
+  openLicence?: boolean;
+}) {
   return (
     <footer className="bg-[#111114] border-t border-white/5">
       <div className="max-w-6xl mx-auto px-6 py-12">
@@ -70,9 +75,11 @@ export function Footer() {
           <p className="text-xs text-zinc-400">
             Forest data from the BC Government. Not affiliated with or endorsed by the Province of British Columbia.
           </p>
-          <p className="mt-2 text-xs text-zinc-400">
-            <DataLicence />
-          </p>
+          {openLicence && (
+            <p className="mt-2 text-xs text-zinc-400">
+              <DataLicence />
+            </p>
+          )}
           <p className="mt-2 text-xs text-zinc-400">
             <a
               href="https://github.com/ToastedandTripping/opencanopy/blob/main/LICENSE"

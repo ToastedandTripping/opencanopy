@@ -125,6 +125,20 @@ describe("tracker page address", () => {
       expect(decoded).not.toContain("SENTQUERY");
     }
   });
+
+  it.each([
+    ["an outside link", "<a href='https://records.example/public/projects?id=4821#details'>Official record</a>", "outbound_click", { url: "records.example", text: "Official record" }],
+    ["a menu link", "<nav><a href='/map?from=x#lat=49.12345&lng=-123.98765'>Map</a></nav>", "nav_click", { href: "/map", text: "Map" }],
+    ["a button link", "<a class='btn' href='/map#lat=49.12345&lng=-123.98765'>Open</a>", "cta_click", { href: "/map", text: "Open", class: "btn" }],
+  ])("sends no query or map position for %s", async (_name, html, type, expected) => {
+    document.body.innerHTML = html;
+    document.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    const payloads = await Promise.all(sent.map((b) => (b as unknown as Blob).text()));
+    const [click] = payloads.map((p) => JSON.parse(p)).filter((p) => p.eventType === type);
+    const want = "href" in expected ? { ...expected, href: window.location.origin + expected.href } : expected;
+    expect(click?.eventData).toEqual(want);
+    for (const p of payloads) expect(decodeURIComponent(p)).not.toMatch(/4821|49\.12345|123\.98765|from=x/);
+  });
 });
 
 declare global {

@@ -76,6 +76,11 @@ export default function PrivacyPage() {
               Cloudflare. Like any web server, these services see your IP
               address and the part of the map you ask for.
             </p>
+            <p className="mt-3">
+              If you use the watershed tool or the area calculator, the spot
+              or box you pick goes through our site to the Province&apos;s map
+              server to look up the answer.
+            </p>
           </section>
 
           <section>
@@ -102,6 +107,10 @@ export default function PrivacyPage() {
               filled in with the map position, the layers shown, your
               browser&apos;s description and the page address, so the report
               points at what you saw. You can delete any line first.
+            </p>
+            <p className="mt-3">
+              When you press an email or report link, the counter records that
+              you pressed it, but not what you write.
             </p>
           </section>
 

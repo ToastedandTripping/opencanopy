@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
+import { SEARCH_FAILED } from "@/lib/comment-periods/words";
 import { createSeqGuard } from "@/lib/data/forest-carbon-client";
 
 // ── Types ───────────────────────────────────────────────────
@@ -14,6 +15,21 @@ interface SearchResult {
 
 interface SearchBarProps {
   onLocationSelect: (lng: number, lat: number, zoom: number) => void;
+  /** Called with the chosen place's name, beside onLocationSelect. */
+  onPlaceName?: (placeName: string) => void;
+  /** A visible label, which then names the input. */
+  label?: string;
+  /** The words inside the empty box, and on the small-screen button. */
+  hint?: string;
+  /** Replaces "No matches in BC". */
+  notFoundText?: string;
+  /**
+   * "page" is the box as part of a document rather than over the map: full width
+   * at every size, never collapsed to a button, and Enter takes the first result.
+   */
+  variant?: "page";
+  /** Called by the clear button. */
+  onClear?: () => void;
 }
 
 // ── MapTiler geocoding ──────────────────────────────────────
@@ -108,7 +124,8 @@ function buildRegion(feature: GeocodingFeature): string {
     }
   }
 
-  return parts.join(" · ") || "British Columbia";
+  // The geocoder's type codes are written as words: "municipal_district".
+  return parts.join(" · ").replaceAll("_", " ") || "British Columbia";
 }
 
 /**
@@ -151,7 +168,18 @@ function parseCoordinates(input: string): SearchResult[] {
 
 // ── Component ───────────────────────────────────────────────
 
-export function SearchBar({ onLocationSelect }: SearchBarProps) {
+export function SearchBar({
+  onLocationSelect,
+  onPlaceName,
+  label,
+  hint,
+  notFoundText = "No matches in BC",
+  variant,
+  onClear,
+}: SearchBarProps) {
+  const page = variant === "page";
+  const failedText = SEARCH_FAILED;
+  const inputId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   // "idle" = no search attempted yet (or query cleared/too short). "ok" /
@@ -180,6 +208,16 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
   // AbortSignal into geocode()'s fetch, which would be a larger change
   // touching that function's error-handling contract.
   const seqGuardRef = useRef(createSeqGuard());
+  // The query the results on screen are for.
+  const resultsForRef = useRef("");
+
+  // Page only: a search still waiting or in flight must not reopen the list
+  // after a place has been chosen or the box cleared.
+  const dropPendingSearch = useCallback(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    seqGuardRef.current.reset();
+    setLoading(false);
+  }, []);
 
   // Close on click outside
   useEffect(() => {
@@ -250,6 +288,7 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
     // Dropdown opens for EVERY resolved outcome, not just "ok" -- the
     // empty/error states need to actually be shown (D1), not just
     // silently drop the query on the floor.
+    resultsForRef.current = q;
     setResults(outcome.status === "ok" ? outcome.results : []);
     setOpen(true);
     setFocusedIndex(-1);
@@ -259,6 +298,8 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
   const handleInputChange = useCallback(
     (value: string) => {
       setQuery(value);
+      // Emptying the box by hand lets go of the chosen place, as the clear button does.
+      if (value === "") onClear?.();
 
       // Debounce search
       if (debounceRef.current) {
@@ -268,7 +309,7 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
         handleSearch(value);
       }, 300);
     },
-    [handleSearch]
+    [handleSearch, onClear]
   );
 
   const handleSelect = useCallback(
@@ -278,14 +319,16 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
       // all land at z12.
       const zoom = result.region.startsWith("Region") ? 8 : 12;
 
+      if (page) dropPendingSearch();
       onLocationSelect(result.center[0], result.center[1], zoom);
+      onPlaceName?.(result.placeName);
       setQuery(result.placeName);
       setOpen(false);
       setFocusedIndex(-1);
       setExpanded(false);
       inputRef.current?.blur();
     },
-    [onLocationSelect]
+    [onLocationSelect, onPlaceName, page, dropPendingSearch]
   );
 
   const handleKeyDown = useCallback(
@@ -315,13 +358,15 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
           e.preventDefault();
           if (focusedIndex >= 0 && focusedIndex < results.length) {
             handleSelect(results[focusedIndex]);
+          } else if (page && resultsForRef.current === query) {
+            handleSelect(results[0]);
           } else {
             handleSearch(query);
           }
           break;
       }
     },
-    [open, results, focusedIndex, query, handleSearch, handleSelect]
+    [open, results, focusedIndex, query, handleSearch, handleSelect, page]
   );
 
   // Mobile: show a compact button that expands to the full search input
@@ -343,32 +388,56 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
     !open || searchStatus === "idle"
       ? ""
       : searchStatus === "empty"
-        ? "No matches in BC"
+        ? notFoundText
         : searchStatus === "error"
-          ? "Search failed. Try again."
+          ? failedText
           : `${results.length} result${results.length === 1 ? "" : "s"} found`;
 
   return (
-    <div ref={containerRef} className="relative w-full md:w-[min(360px,calc(100vw-2rem))]">
+    <div
+      ref={containerRef}
+      className={page ? "relative w-full" : "relative w-full md:w-[min(360px,calc(100vw-2rem))]"}
+      // Page only: tabbing away closes the list. A click on a result names no
+      // new focus, so it is left alone.
+      onBlur={(e) => {
+        if (page && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+          setOpen(false);
+          setFocusedIndex(-1);
+        }
+      }}
+    >
       {/* Mobile collapsed state: just the icon button */}
-      {!expanded && (
+      {!page && !expanded && (
         <button
           onClick={handleExpand}
           className="md:hidden flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-zinc-400 text-sm w-full"
-          aria-label="Search for a location"
+          // With a label, the button is named by the words it shows.
+          aria-label={label ? undefined : "Search for a location"}
         >
           <SearchIcon />
-          <span>Search location...</span>
+          <span>{hint ?? "Search location..."}</span>
         </button>
       )}
 
       {/* Desktop always visible, mobile only when expanded */}
-      <div className={`${expanded ? "block" : "hidden"} md:block`}>
+      <div className={page ? undefined : `${expanded ? "block" : "hidden"} md:block`}>
+        {label && (
+          <label htmlFor={inputId} className="block mb-1.5 text-sm text-zinc-300">
+            {label}
+          </label>
+        )}
         <div className="relative">
-          <div className="flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full bg-black/60 backdrop-blur-md border border-white/10">
+          <div
+            className={
+              page
+                ? "flex items-center gap-2 h-12 pl-4 pr-0.5 rounded-full bg-[#111114] border border-[#71717b] has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-white"
+                : "flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full bg-black/60 backdrop-blur-md border border-white/10"
+            }
+          >
             <SearchIcon />
             <input
               ref={inputRef}
+              id={label ? inputId : undefined}
               type="text"
               role="combobox"
               aria-autocomplete="list"
@@ -381,26 +450,41 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
               onFocus={() => {
                 if (searchStatus !== "idle") setOpen(true);
               }}
-              placeholder={MAPTILER_KEY ? "Search location..." : "Enter lat,lng..."}
-              aria-label="Search for a location"
-              className="flex-1 bg-transparent text-sm text-zinc-200 placeholder:text-zinc-400 outline-none min-w-0"
+              placeholder={MAPTILER_KEY ? (hint ?? "Search location...") : "Enter lat,lng..."}
+              aria-label={label ? undefined : "Search for a location"}
+              // 16px on the page: an iPhone zooms in on anything smaller.
+              className={
+                page
+                  ? "flex-1 bg-transparent text-base leading-6 text-[#ededed] placeholder:text-zinc-400 outline-none min-w-0 text-ellipsis"
+                  : "flex-1 bg-transparent text-sm text-zinc-200 placeholder:text-zinc-400 outline-none min-w-0"
+              }
+              enterKeyHint={page ? "search" : undefined}
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
             />
             {loading && (
-              <div className="w-4 h-4 border-2 border-zinc-500 border-t-zinc-300 rounded-full animate-spin shrink-0" />
+              <div
+                className={`w-4 h-4 border-2 border-zinc-500 border-t-zinc-300 rounded-full animate-spin shrink-0${page ? " motion-reduce:animate-none mr-3" : ""}`}
+              />
             )}
             {query && !loading && (
               <button
+                type="button"
                 onClick={() => {
+                  if (page) dropPendingSearch();
                   setQuery("");
                   setResults([]);
                   setSearchStatus("idle");
                   setOpen(false);
+                  onClear?.();
                   inputRef.current?.focus();
                 }}
-                className="flex items-center justify-center w-8 h-8 text-zinc-500 hover:text-zinc-300 transition-colors shrink-0"
+                className={
+                  page
+                    ? "flex items-center justify-center w-11 h-11 rounded-full text-zinc-400 hover:text-white shrink-0"
+                    : "flex items-center justify-center w-8 h-8 text-zinc-500 hover:text-zinc-300 transition-colors shrink-0"
+                }
                 aria-label="Clear search"
               >
                 <svg
@@ -428,7 +512,13 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
             fixes. SR announcement for the non-listbox outcomes happens via
             the separate persistent status region below instead. */}
         {open && searchStatus !== "idle" && (
-          <div className="absolute top-full left-0 right-0 mt-2 rounded-xl bg-black/80 backdrop-blur-xl border border-white/10 overflow-hidden shadow-2xl z-50">
+          <div
+            className={
+              page
+                ? "absolute top-full left-0 right-0 mt-2 rounded-xl bg-[#1a1a1f] border border-white/[0.12] overflow-hidden shadow-2xl z-50"
+                : "absolute top-full left-0 right-0 mt-2 rounded-xl bg-black/80 backdrop-blur-xl border border-white/10 overflow-hidden shadow-2xl z-50"
+            }
+          >
             {searchStatus === "ok" && (
               <ul id="search-results" role="listbox" aria-label="Search results">
                 {results.map((result, i) => (
@@ -442,7 +532,8 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
                     className={`
                       flex items-start gap-3 px-4 py-2.5 cursor-pointer
                       transition-colors duration-100
-                      ${focusedIndex === i ? "bg-white/10" : "hover:bg-white/5"}
+                      ${page ? "min-h-14 motion-reduce:transition-none" : ""}
+                      ${focusedIndex === i ? (page ? "bg-[#33333a]" : "bg-white/10") : "hover:bg-white/5"}
                     `}
                   >
                     <div className="mt-0.5 shrink-0">
@@ -471,12 +562,14 @@ export function SearchBar({ onLocationSelect }: SearchBarProps) {
             )}
 
             {searchStatus === "empty" && (
-              <div className="px-4 py-3 text-sm text-zinc-400">No matches in BC</div>
+              <div className={page ? "px-4 py-3 text-sm text-zinc-300" : "px-4 py-3 text-sm text-zinc-400"}>
+                {notFoundText}
+              </div>
             )}
 
             {searchStatus === "error" && (
-              <div className="px-4 py-3 text-sm text-zinc-400">
-                Search failed. Try again.
+              <div className={page ? "px-4 py-3 text-sm text-zinc-300" : "px-4 py-3 text-sm text-zinc-400"}>
+                {failedText}
               </div>
             )}
           </div>

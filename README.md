@@ -9,6 +9,7 @@ Open-source conservation mapping for British Columbia. Visualize old-growth fore
 - Interactive map with five BC government data layers on the public surface (forest age, stands 250+ years, cutblocks, fire history, parks) plus a satellite basemap. A further 12 layers (logging companies, conservancies, OGMAs, fish streams, species at risk, wildlife habitat, mining claims, forestry roads, and more) live in the registry behind `PUBLIC_LAYER_IDS`, kept for audit coverage and surfaced only after a layer-by-layer check
 - Draw-a-box carbon calculator: select any area to see tonnes of CO2 stored, equivalent cars/homes/flights
 - Shareable URLs: every view is a link
+- [Logging plans open for comment](https://opencanopy.ca/comment): the logging and road plans in BC that the public can comment on now, sorted by the last day to comment or by distance from a town you enter, with a link from each to the official record
 - Layer presets: Overview, Logging, Old Growth + Parks, Fire + Logging
 - Curated hot spots: Eldred Valley, Fairy Creek, Inland Rainforest, and more
 

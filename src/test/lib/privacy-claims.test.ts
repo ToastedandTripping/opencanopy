@@ -53,6 +53,13 @@ describe("privacy page claims are true of the code", () => {
     expect(privacy).not.toMatch(/12 months|deleted after/i);
   });
 
+  it("the page names the service that finds a typed place, and the search uses no other", () => {
+    const search = readFileSync(resolve(root, "src/components/ui/SearchBar.tsx"), "utf-8");
+    const hosts = new Set([...search.matchAll(/https:\/\/([a-z0-9.-]+)/g)].map((m) => m[1]));
+    expect([...hosts]).toEqual(["api.maptiler.com"]);
+    expect(privacy).toContain("What you type in the search box is sent to MapTiler to find the place.");
+  });
+
   it("the page names where events are received", () => {
     const endpoint = layout.match(/data-endpoint="([^"]+)"/);
     expect(endpoint).not.toBeNull();
