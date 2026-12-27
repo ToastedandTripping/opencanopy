@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import Map, { type MapRef, AttributionControl } from "react-map-gl/maplibre";
+import "@/lib/map/maplibre-worker";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES } from "@/lib/mapConfig";
 import type { ChapterCamera, ChapterLayer } from "@/data/chapters";
