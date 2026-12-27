@@ -6,17 +6,22 @@
  * Each hot spot defines which layers to enable for the best view.
  */
 
+import {
+  CARMANAH_WALBRAN_PARK_URL,
+  PRICE_HOLT_DAUST_URL,
+  STEIN_VALLEY_PARK_URL,
+  type SourceLink,
+} from "@/lib/site-links";
+
 export interface HotSpot {
   id: string;
   name: string;
   description: string;
+  /** A phrase in `description` that links to its source. */
+  link?: SourceLink;
   center: [number, number]; // [lng, lat]
   zoom: number;
   layers: string[];
-  stats?: {
-    oldGrowthHa?: number;
-    totalHa?: number;
-  };
 }
 
 export const HOT_SPOTS: HotSpot[] = [
@@ -24,19 +29,16 @@ export const HOT_SPOTS: HotSpot[] = [
     id: "eldred-valley",
     name: "Eldred Valley",
     description:
-      "1,131 hectares of old growth near Powell River. Ancient cedars exceeding 1,200 years.",
+      "A valley near Powell River. This view opens on forest age with the stands the inventory puts at 250 years or older.",
     center: [-124.21, 50.16],
     zoom: 12,
     layers: ["forest-age", "old-growth-250"],
-    stats: {
-      oldGrowthHa: 1131,
-    },
   },
   {
     id: "fairy-creek",
     name: "Fairy Creek",
     description:
-      "Site of BC's largest civil disobedience action. Ancient temperate rainforest on southern Vancouver Island.",
+      "A valley on southern Vancouver Island. This view opens with forest age and the cutblock record side by side.",
     center: [-124.53, 48.67],
     zoom: 12,
     layers: ["forest-age", "cutblocks"],
@@ -45,7 +47,8 @@ export const HOT_SPOTS: HotSpot[] = [
     id: "inland-temperate-rainforest",
     name: "Inland Temperate Rainforest",
     description:
-      "The world's only inland temperate rainforest. Ancient cedars in the wet Columbia Mountains.",
+      "A rainforest far from the sea, in the Columbia Mountains. The 2020 report by Price, Holt & Daust calls it globally unique.",
+    link: { words: "Price, Holt & Daust", href: PRICE_HOLT_DAUST_URL },
     center: [-118.2, 51.3],
     zoom: 10,
     layers: ["forest-age", "parks"],
@@ -54,7 +57,8 @@ export const HOT_SPOTS: HotSpot[] = [
     id: "stein-valley",
     name: "Stein Valley",
     description:
-      "Unlogged watershed sacred to the Nlaka'pamux and Lil'wat Nations. One of the largest intact valleys in southern BC.",
+      "Stein Valley Nlaka'pamux Heritage Park protects the entire Stein River watershed. It is co-managed by BC Parks and the Lytton First Nation.",
+    link: { words: "BC Parks", href: STEIN_VALLEY_PARK_URL },
     center: [-121.9, 50.35],
     zoom: 11,
     layers: ["forest-age", "parks"],
@@ -63,7 +67,8 @@ export const HOT_SPOTS: HotSpot[] = [
     id: "carmanah-walbran",
     name: "Carmanah Walbran",
     description:
-      "Home to Canada's tallest tree (the Carmanah Giant, 96m Sitka spruce). Old-growth temperate rainforest.",
+      "BC Parks describes Sitka spruce here taller than 95 metres, and cedars estimated to be well over 1,000 years old.",
+    link: { words: "BC Parks", href: CARMANAH_WALBRAN_PARK_URL },
     center: [-124.68, 48.75],
     zoom: 12,
     layers: ["forest-age", "parks"],

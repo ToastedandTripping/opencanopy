@@ -5,6 +5,7 @@ import { HOT_SPOTS, type HotSpot } from "@/data/hotspots";
 import { useDragDismiss } from "@/hooks/useDragDismiss";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { mergeRefs } from "@/lib/react/merge-refs";
+import { LinkedText } from "@/components/ui/LinkedText";
 
 // ── Types ───────────────────────────────────────────────────
 
@@ -35,13 +36,9 @@ function HotSpotCard({ hotspot, onSelect }: { hotspot: HotSpot; onSelect: () => 
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium text-zinc-200 mb-0.5">{hotspot.name}</h3>
-          <p className="text-xs text-zinc-400 leading-relaxed mb-2">{hotspot.description}</p>
-          {hotspot.stats?.oldGrowthHa && (
-            <div className="flex items-center gap-1.5 mb-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500/60" />
-              <span className="text-[10px] text-zinc-400">{hotspot.stats.oldGrowthHa.toLocaleString()} ha old growth</span>
-            </div>
-          )}
+          <p className="text-xs text-zinc-400 leading-relaxed mb-2">
+            <LinkedText text={hotspot.description} link={hotspot.link} />
+          </p>
           <button
             onClick={onSelect}
             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
@@ -104,7 +101,7 @@ export function HotSpotPanel({ onSelect, onClose, triggerRef, mapContainerRef }:
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 shrink-0">
           <div>
             <h2 className="text-sm font-semibold text-zinc-200 tracking-wide">Discover</h2>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Notable conservation areas in BC</p>
+            <p className="text-[10px] text-zinc-400 mt-0.5">Places to start looking</p>
           </div>
           <button ref={desktopCloseRef} onClick={onClose} className="flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white transition-colors" aria-label="Close discover panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="w-4 h-4"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -135,7 +132,7 @@ export function HotSpotPanel({ onSelect, onClose, triggerRef, mapContainerRef }:
         <div className="flex items-center justify-between px-4 py-2 border-b border-white/5 shrink-0">
           <div>
             <h2 className="text-sm font-semibold text-zinc-200 tracking-wide">Discover</h2>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Notable conservation areas in BC</p>
+            <p className="text-[10px] text-zinc-400 mt-0.5">Places to start looking</p>
           </div>
           <button ref={mobileCloseRef} onClick={onClose} className="flex items-center justify-center w-11 h-11 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white transition-colors" aria-label="Close discover panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="w-4 h-4"><path d="M18 6L6 18M6 6l12 12" /></svg>

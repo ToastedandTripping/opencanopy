@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://opencanopy.ca"),
   title: "OpenCanopy | Conservation Mapping for BC",
   description:
-    "Open-source interactive conservation mapping for British Columbia. Visualize old growth, carbon value, species at risk, and logging threats.",
+    "A public map of British Columbia's forests, built from the Province's open data. Search a town or a valley to see forest age, old growth, logging since 1950, wildfire and parks.",
   openGraph: {
     title: "OpenCanopy | Conservation Mapping for BC",
     description:
-      "Open-source interactive conservation mapping for British Columbia. Visualize old growth, carbon value, species at risk, and logging threats.",
+      "A public map of British Columbia's forests, built from the Province's open data. Search a town or a valley to see forest age, old growth, logging since 1950, wildfire and parks.",
     type: "website",
     locale: "en_CA",
     siteName: "OpenCanopy",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "OpenCanopy",
     description:
-      "Open-source conservation mapping for BC. Old growth, carbon, species at risk.",
+      "A public map of BC's forests from the Province's open data, with old growth, logging, fire and parks.",
   },
   robots: {
     index: true,

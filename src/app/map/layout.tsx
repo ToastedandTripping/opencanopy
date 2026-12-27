@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = {
   title: "OpenCanopy | Map",
   description:
-    "Interactive conservation map for British Columbia. Visualize old growth, carbon value, species at risk, and logging threats using real-time BC government data.",
+    "An interactive map of British Columbia's forests, drawn from BC government open data. It shows forest age, old growth, cutblocks, fire history and protected areas.",
 };
 
 // E (P2 a11y relay, WCAG 1.4.4/1.4.10): the root layout's viewport export
